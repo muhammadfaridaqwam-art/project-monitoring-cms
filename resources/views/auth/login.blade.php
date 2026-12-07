@@ -2,31 +2,67 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - PROJECT MONITORING CMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/project-monitoring.css') }}">
 </head>
-<body style="background-color:#f4f5f7; display:flex; align-items:center; justify-content:center; height:100vh;">
-    <div class="card shadow border-0" style="width: 380px;">
-        <div class="card-header text-white text-center py-3" style="background-color:#f9571e; font-weight:500;">
-            PROJECT MONITORING CMS
-        </div>
-        <div class="card-body p-4">
+<body class="login-page">
+    <main class="login-layout">
+        <section class="login-visual">
+            <a href="{{ route('login') }}" class="login-brand">
+                <span class="login-brand-mark"><i class="fa-solid fa-layer-group"></i></span>
+                <span>PROJECT MONITORING</span>
+            </a>
+            <div class="login-visual-copy">
+                <p class="login-eyebrow">PROJECT WORKSPACE</p>
+                <h1>Semua progres,<br><span>dalam kendali.</span></h1>
+                <p>Pantau perkembangan project dan koordinasi tim dengan lebih mudah.</p>
+            </div>
+            <span class="login-visual-footer">PROJECT MONITORING CMS</span>
+        </section>
+
+        <section class="login-card">
+            <div class="login-card-heading">
+                <span class="login-card-icon"><i class="fa-solid fa-arrow-right-to-bracket"></i></span>
+                <p class="login-kicker">Selamat datang kembali</p>
+                <h2>Masuk ke akun Anda</h2>
+                <p>Gunakan username dan password untuk melanjutkan.</p>
+            </div>
+
             @if($errors->any())
-                <div class="alert alert-danger py-2">{{ $errors->first() }}</div>
+                <div class="alert alert-danger login-error" role="alert">{{ $errors->first() }}</div>
             @endif
-            <form action="{{ route('login.post') }}" method="POST">
+
+            <form action="{{ route('login.post') }}" method="POST" class="login-form">
                 @csrf
-                <div class="mb-3">
-                    <label class="form-label">Username</label>
-                    <input type="text" name="name" class="form-control" value="admin" required>
+                <div class="login-field">
+                    <label for="login-name">Username</label>
+                    <div class="login-input-wrap">
+                        <i class="fa-regular fa-user" aria-hidden="true"></i>
+                        <input id="login-name" type="text" name="name" class="form-control" value="{{ old('name') }}" autocomplete="username" placeholder="Masukkan username" required autofocus>
+                    </div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Password</label>
-                    <input type="password" name="password" class="form-control" value="password123" required>
+
+                <div class="login-field">
+                    <label for="login-password">Password</label>
+                    <div class="login-input-wrap">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                        <input id="login-password" type="password" name="password" class="form-control" autocomplete="current-password" placeholder="Masukkan password" required>
+                    </div>
                 </div>
-                <button type="submit" class="btn w-100 text-white" style="background-color:#f9571e;">Login</button>
+
+                <button type="submit" class="btn-login">
+                    <span>Masuk</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
             </form>
-        </div>
-    </div>
+            <p class="login-security-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Akses khusus untuk pengguna terdaftar</p>
+        </section>
+    </main>
 </body>
 </html>

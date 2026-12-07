@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PROJECT MONITORING CMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/project-monitoring.css') }}">
@@ -56,7 +59,7 @@
                         <p class="section-kicker">Project register</p>
                         <h2>Daftar project</h2>
                     </div>
-                    <span class="result-count">
+                    <span class="result-count" role="status" aria-live="polite" aria-atomic="true">
                         <i class="fa-solid fa-list-check"></i>
                         {{ $projects->count() }} ditampilkan
                     </span>
@@ -86,7 +89,9 @@
                         <option value="completed" @selected(request('status') === 'completed')>Selesai</option>
                     </select>
                     </label>
-                    <button type="submit" class="btn-search"><i class="fa-solid fa-sliders"></i> Terapkan</button>
+                    <noscript>
+                        <button type="submit" class="btn-search"><i class="fa-solid fa-sliders"></i> Terapkan</button>
+                    </noscript>
                     @if(request('search') || request('status'))
                         <a href="{{ route('projects.index') }}" class="btn-reset"><i class="fa-solid fa-rotate-left"></i> Reset</a>
                     @endif
@@ -266,5 +271,98 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const projectFilters = document.querySelector('.project-filters');
+
+        if (projectFilters) {
+            const searchInput = projectFilters.querySelector('input[name="search"]');
+            const statusFilter = projectFilters.querySelector('select[name="status"]');
+            const projectsPanel = document.querySelector('.projects-panel');
+            let searchTimeout;
+            let activeRequest;
+
+            async function refreshProjects() {
+                const url = new URL(projectFilters.action, window.location.href);
+                const formData = new FormData(projectFilters);
+
+                for (const [name, value] of formData.entries()) {
+                    if (value) {
+                        url.searchParams.set(name, value);
+                    } else {
+                        url.searchParams.delete(name);
+                    }
+                }
+
+                if (activeRequest) {
+                    activeRequest.abort();
+                }
+
+                const request = new AbortController();
+                activeRequest = request;
+                projectsPanel.setAttribute('aria-busy', 'true');
+
+                try {
+                    const response = await fetch(url, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        signal: request.signal
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Filter request failed with status ${response.status}`);
+                    }
+
+                    const responseDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
+                    const updatedCount = responseDocument.querySelector('.result-count');
+                    const updatedBody = responseDocument.querySelector('.table-cms tbody');
+                    const currentCount = projectsPanel.querySelector('.result-count');
+                    const currentBody = projectsPanel.querySelector('.table-cms tbody');
+
+                    if (!updatedCount || !updatedBody || !currentCount || !currentBody) {
+                        throw new Error('Filter response did not contain the expected project results.');
+                    }
+
+                    currentCount.replaceWith(document.importNode(updatedCount, true));
+                    currentBody.replaceWith(document.importNode(updatedBody, true));
+
+                    const currentReset = projectFilters.querySelector('.btn-reset');
+                    const updatedReset = responseDocument.querySelector('.project-filters .btn-reset');
+
+                    if (updatedReset && currentReset) {
+                        currentReset.href = updatedReset.href;
+                    } else if (updatedReset) {
+                        projectFilters.append(document.importNode(updatedReset, true));
+                    } else if (currentReset) {
+                        currentReset.remove();
+                    }
+
+                    window.history.replaceState(null, '', url);
+                } catch (error) {
+                    if (error.name !== 'AbortError') {
+                        console.error('Unable to refresh project filters:', error);
+                        window.alert('Filter project gagal dimuat. Periksa koneksi lalu coba lagi.');
+                    }
+                } finally {
+                    if (activeRequest === request) {
+                        activeRequest = null;
+                        projectsPanel.removeAttribute('aria-busy');
+                    }
+                }
+            }
+
+            projectFilters.addEventListener('submit', (event) => {
+                event.preventDefault();
+                window.clearTimeout(searchTimeout);
+                refreshProjects();
+            });
+            searchInput.addEventListener('input', () => {
+                window.clearTimeout(searchTimeout);
+                searchTimeout = window.setTimeout(() => projectFilters.requestSubmit(), 250);
+            });
+            statusFilter.addEventListener('change', () => {
+                window.clearTimeout(searchTimeout);
+                projectFilters.requestSubmit();
+            });
+        }
+    </script>
 </body>
 </html>
