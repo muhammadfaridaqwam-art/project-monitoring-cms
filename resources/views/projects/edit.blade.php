@@ -36,8 +36,20 @@
                         <input type="text" name="kontak_tim_lanjutan" class="form-control" value="{{ $project->kontak_tim_lanjutan }}">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Status</label>
-                        <input type="text" name="status" class="form-control" value="{{ $project->status }}" required>
+                        @php
+                            $statusLower = strtolower($project->status);
+                            $isCompleted = $statusLower === 'selesai' || str_starts_with($statusLower, 'sudah selesai');
+                        @endphp
+                        <label class="form-label">Status Proyek</label>
+                        <select name="status" class="form-select" required>
+                            <option value="" disabled>Pilih status proyek</option>
+                            <option value="On progres" @selected(str_starts_with($statusLower, 'on progres'))>On progres</option>
+                            <option value="Selesai" @selected($isCompleted)>Selesai</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Detail Status</label>
+                        <textarea name="status_detail" class="form-control" rows="3" maxlength="2000">{{ old('status_detail', $project->status_detail) }}</textarea>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Google Drive Link</label>

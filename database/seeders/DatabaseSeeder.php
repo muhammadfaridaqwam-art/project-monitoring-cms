@@ -25,7 +25,8 @@ class DatabaseSeeder extends Seeder
             'kontak_tim_awal' => 'wa.me/+6281556610208',
             'nama_tim_lanjutan' => 'Polije',
             'kontak_tim_lanjutan' => 'wa.me/+6285707308476',
-            'status' => 'Sudah selesai, potensi dikembangkan',
+            'status' => 'Selesai',
+            'status_detail' => 'Potensi dikembangkan',
             'gdrive_link' => 'https://drive.google.com',
         ]);
 
@@ -35,7 +36,7 @@ class DatabaseSeeder extends Seeder
             'kontak_tim_awal' => '083114400575',
             'nama_tim_lanjutan' => null,
             'kontak_tim_lanjutan' => null,
-            'status' => 'on progres',
+            'status' => 'On progres',
             'gdrive_link' => 'https://drive.google.com',
         ]);
     }
