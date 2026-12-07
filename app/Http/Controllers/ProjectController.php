@@ -4,12 +4,38 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ProjectController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $projects = Project::orderBy('id', 'asc')->get();
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', Rule::in(['in_progress', 'completed'])],
+        ]);
+
+        $projects = Project::query()
+            ->when($filters['search'] ?? null, function ($query, $search) {
+                $query->where(function ($query) use ($search) {
+                    foreach (['nama_project', 'nama_tim_awal', 'nama_tim_lanjutan'] as $column) {
+                        $query->orWhere($column, 'like', '%' . $search . '%');
+                    }
+                });
+            })
+            ->when($filters['status'] ?? null, function ($query, $status) {
+                if ($status === 'in_progress') {
+                    $query->whereRaw('LOWER(status) LIKE ?', ['on progres%']);
+                } else {
+                    $query->where(function ($query) {
+                        $query->whereRaw('LOWER(status) = ?', ['selesai'])
+                            ->orWhereRaw('LOWER(status) LIKE ?', ['sudah selesai%']);
+                    });
+                }
+            })
+            ->orderBy('id', 'asc')
+            ->get();
+
         return view('projects.index', compact('projects'));
     }
 
@@ -21,7 +47,8 @@ class ProjectController extends Controller
             'kontak_tim_awal' => 'nullable|string|max:255',
             'nama_tim_lanjutan' => 'nullable|string|max:255',
             'kontak_tim_lanjutan' => 'nullable|string|max:255',
-            'status' => 'required|string|max:255',
+            'status' => ['required', Rule::in(['On progres', 'Selesai'])],
+            'status_detail' => 'nullable|string|max:2000',
             'gdrive_link' => 'nullable|url',
         ]);
 
@@ -43,7 +70,8 @@ class ProjectController extends Controller
             'kontak_tim_awal' => 'nullable|string|max:255',
             'nama_tim_lanjutan' => 'nullable|string|max:255',
             'kontak_tim_lanjutan' => 'nullable|string|max:255',
-            'status' => 'required|string|max:255',
+            'status' => ['required', Rule::in(['On progres', 'Selesai'])],
+            'status_detail' => 'nullable|string|max:2000',
             'gdrive_link' => 'nullable|url',
         ]);
 

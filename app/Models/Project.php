@@ -13,6 +13,7 @@ class Project extends Model
         'nama_tim_lanjutan',
         'kontak_tim_lanjutan',
         'status',
+        'status_detail',
         'gdrive_link',
     ];
 
