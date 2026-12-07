@@ -2,73 +2,110 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Project - PROJECT MONITORING CMS</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/project-monitoring.css') }}">
 </head>
-<body style="background-color:#f4f5f7;">
-    <div class="container mt-5" style="max-width: 650px;">
-        <div class="card shadow-sm border-0">
-            <div class="card-header text-white text-center py-3" style="background-color:#f9571e; font-size:20px; font-weight:500;">
-                EDIT PROJECT
+<body>
+    <header class="top-navbar">
+        <a href="{{ route('projects.index') }}" class="brand">
+            <span class="brand-mark"><i class="fa-solid fa-layer-group"></i></span>
+            <span class="brand-copy">
+                <strong>PROJECT MONITORING</strong>
+                <small>CONTROL CENTER</small>
+            </span>
+        </a>
+        <div class="user-area">
+            <span class="user-avatar">{{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}</span>
+            <div class="user-info">
+                <span class="user-label">Signed in as</span>
+                <strong>{{ Auth::user()->name ?? 'admin' }}</strong>
             </div>
-            <div class="card-body p-4">
-                <form action="{{ route('projects.update', $project->id) }}" method="POST">
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="edit-page-shell">
+        <div class="edit-page-top">
+            <a href="{{ route('projects.index') }}" class="edit-back-link">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke daftar project
+            </a>
+            <span class="result-count"><i class="fa-regular fa-pen-to-square"></i> Project #{{ $project->id }}</span>
+        </div>
+
+        <section class="edit-card">
+            <div class="edit-card-header">
+                <p class="page-kicker">Project registry / Edit</p>
+                <h1>Edit project</h1>
+                <p>Perbarui informasi tim, status, dan detail project ini.</p>
+            </div>
+            <div class="edit-card-body">
+                <form action="{{ route('projects.update', $project->id) }}" method="POST" class="edit-form">
                     @csrf
                     @method('PUT')
-                    <div class="mb-3">
-                        <label class="form-label">Nama Project</label>
-                        <input type="text" name="nama_project" class="form-control" value="{{ $project->nama_project }}" required>
+                    <div class="edit-form-grid">
+                        <div class="span-2">
+                            <label class="form-label">Nama project</label>
+                            <input type="text" name="nama_project" class="form-control" value="{{ old('nama_project', $project->nama_project) }}" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Nama tim awal</label>
+                            <input type="text" name="nama_tim_awal" class="form-control" value="{{ old('nama_tim_awal', $project->nama_tim_awal) }}" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Kontak tim awal</label>
+                            <input type="text" name="kontak_tim_awal" class="form-control" value="{{ old('kontak_tim_awal', $project->kontak_tim_awal) }}">
+                        </div>
+                        <div>
+                            <label class="form-label">Nama tim lanjutan</label>
+                            <input type="text" name="nama_tim_lanjutan" class="form-control" value="{{ old('nama_tim_lanjutan', $project->nama_tim_lanjutan) }}">
+                        </div>
+                        <div>
+                            <label class="form-label">Kontak tim lanjutan</label>
+                            <input type="text" name="kontak_tim_lanjutan" class="form-control" value="{{ old('kontak_tim_lanjutan', $project->kontak_tim_lanjutan) }}">
+                        </div>
+                        <div>
+                            @php
+                                $statusLower = strtolower($project->status);
+                                $isCompleted = $statusLower === 'selesai' || str_starts_with($statusLower, 'sudah selesai');
+                            @endphp
+                            <label class="form-label">Status proyek</label>
+                            <select name="status" class="form-select" required>
+                                <option value="" disabled>Pilih status proyek</option>
+                                <option value="On progres" @selected(old('status', str_starts_with($statusLower, 'on progres') ? 'On progres' : null) === 'On progres')>On progres</option>
+                                <option value="Selesai" @selected(old('status', $isCompleted ? 'Selesai' : null) === 'Selesai')>Selesai</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Google Drive link</label>
+                            <input type="url" name="gdrive_link" class="form-control" value="{{ old('gdrive_link', $project->gdrive_link) }}" placeholder="https://drive.google.com/...">
+                        </div>
+                        <div class="span-2">
+                            <label class="form-label">Detail status</label>
+                            <textarea name="status_detail" class="form-control" rows="3" maxlength="2000">{{ old('status_detail', $project->status_detail) }}</textarea>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Nama Tim Awal</label>
-                        <input type="text" name="nama_tim_awal" class="form-control" value="{{ $project->nama_tim_awal }}" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Kontak Tim Awal</label>
-                        <input type="text" name="kontak_tim_awal" class="form-control" value="{{ $project->kontak_tim_awal }}">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Nama Tim Lanjutan</label>
-                        <input type="text" name="nama_tim_lanjutan" class="form-control" value="{{ $project->nama_tim_lanjutan }}">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Kontak Tim Lanjutan</label>
-                        <input type="text" name="kontak_tim_lanjutan" class="form-control" value="{{ $project->kontak_tim_lanjutan }}">
-                    </div>
-                    <div class="mb-3">
-                        @php
-                            $statusLower = strtolower($project->status);
-                            $isCompleted = $statusLower === 'selesai' || str_starts_with($statusLower, 'sudah selesai');
-                        @endphp
-                        <label class="form-label">Status Proyek</label>
-                        <select name="status" class="form-select" required>
-                            <option value="" disabled>Pilih status proyek</option>
-                            <option value="On progres" @selected(str_starts_with($statusLower, 'on progres'))>On progres</option>
-                            <option value="Selesai" @selected($isCompleted)>Selesai</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Detail Status</label>
-                        <textarea name="status_detail" class="form-control" rows="3" maxlength="2000">{{ old('status_detail', $project->status_detail) }}</textarea>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Google Drive Link</label>
-                        <input type="url" name="gdrive_link" class="form-control" value="{{ $project->gdrive_link }}">
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <a href="{{ route('projects.index') }}" class="btn btn-secondary">Kembali</a>
-                        <button type="submit" class="btn text-white" style="background-color:#f9571e;">Simpan Perubahan</button>
+                    <div class="edit-form-actions">
+                        <a href="{{ route('projects.index') }}" class="btn-reset"><i class="fa-solid fa-arrow-left"></i> Batal</a>
+                        <button type="submit" class="btn-save-project"><i class="fa-solid fa-check me-1"></i> Simpan perubahan</button>
                     </div>
                 </form>
 
-                <hr class="my-4">
-                <form action="{{ route('projects.destroy', $project->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus project ini?');">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">Hapus Project</button>
-                </form>
+                <div class="delete-project-area">
+                    <p>Penghapusan project tidak dapat dibatalkan.</p>
+                    <form action="{{ route('projects.destroy', $project->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus project ini?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-delete-cms"><i class="fa-regular fa-trash-can"></i> Hapus project</button>
+                    </form>
+                </div>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 </body>
 </html>
