@@ -2,24 +2,41 @@
 
 namespace Database\Seeders;
 
+use App\Models\Project;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::updateOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'admin',
+                'password' => Hash::make('password123'),
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        Project::create([
+            'nama_project' => 'Bill Acceptor',
+            'nama_tim_awal' => 'Polinema',
+            'kontak_tim_awal' => 'wa.me/+6281556610208',
+            'nama_tim_lanjutan' => 'Polije',
+            'kontak_tim_lanjutan' => 'wa.me/+6285707308476',
+            'status' => 'Sudah selesai, potensi dikembangkan',
+            'gdrive_link' => 'https://drive.google.com',
+        ]);
+
+        Project::create([
+            'nama_project' => 'Bot Billing Admin Cleon',
+            'nama_tim_awal' => 'Polinema',
+            'kontak_tim_awal' => '083114400575',
+            'nama_tim_lanjutan' => null,
+            'kontak_tim_lanjutan' => null,
+            'status' => 'on progres',
+            'gdrive_link' => 'https://drive.google.com',
         ]);
     }
 }
