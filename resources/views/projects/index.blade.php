@@ -37,11 +37,6 @@
     <main class="cms-container" id="main-content">
         <section class="page-intro">
             <div>
-                <nav class="page-breadcrumb" aria-label="Breadcrumb">
-                    <span>Workspace</span>
-                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                    <strong>Project management</strong>
-                </nav>
                 <h1>Project monitoring</h1>
                 <p class="page-description">Pantau progres, tim, dan detail setiap project dalam satu tempat.</p>
             </div>
@@ -60,37 +55,6 @@
                     </button>
                 </div>
             @endif
-
-            <section class="stats-grid" aria-label="Ringkasan project">
-                <article class="stat-card">
-                    <div class="stat-card-copy">
-                        <span>Total project</span>
-                        <strong>{{ $summary['total'] }}</strong>
-                    </div>
-                    <span class="stat-icon stat-icon-primary" aria-hidden="true"><i class="fa-solid fa-folder-tree"></i></span>
-                </article>
-                <article class="stat-card">
-                    <div class="stat-card-copy">
-                        <span>Project berjalan</span>
-                        <strong>{{ $summary['in_progress'] }}</strong>
-                    </div>
-                    <span class="stat-icon stat-icon-progress" aria-hidden="true"><i class="fa-solid fa-spinner"></i></span>
-                </article>
-                <article class="stat-card">
-                    <div class="stat-card-copy">
-                        <span>Project selesai</span>
-                        <strong>{{ $summary['completed'] }}</strong>
-                    </div>
-                    <span class="stat-icon stat-icon-success" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
-                </article>
-                <article class="stat-card">
-                    <div class="stat-card-copy">
-                        <span>Project tertunda</span>
-                        <strong>{{ $summary['pending'] }}</strong>
-                    </div>
-                    <span class="stat-icon stat-icon-warning" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
-                </article>
-            </section>
 
             <section class="projects-panel">
                 <div class="panel-heading">
@@ -278,7 +242,6 @@
                 <p class="pagination-summary">
                     Menampilkan {{ $projects->firstItem() ?? 0 }}–{{ $projects->lastItem() ?? 0 }} dari {{ $projects->total() }} project
                 </p>
-                @if($projects->lastPage() > 1)
                     <nav class="pagination-nav" aria-label="Navigasi halaman project">
                         <span class="pagination-mobile-summary">Halaman {{ $projects->currentPage() }} dari {{ $projects->lastPage() }}</span>
                         <div class="pagination-links">
@@ -286,6 +249,9 @@
                                 <button type="button" class="pagination-control is-disabled" disabled>Sebelumnya</button>
                             @else
                                 <a class="pagination-control" href="{{ $projects->previousPageUrl() }}" rel="prev">Sebelumnya</a>
+                            @endif
+                            @if($projects->lastPage() === 1)
+                                <span class="pagination-page is-current" aria-current="page">1</span>
                             @endif
                             @foreach($projects->linkCollection()->slice(1, -1) as $pageLink)
                                 @if($pageLink['url'] === null)
@@ -303,7 +269,6 @@
                             @endif
                         </div>
                     </nav>
-                @endif
             </div>
             </div>
             </section>

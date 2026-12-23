@@ -172,10 +172,6 @@ class ProjectIndexFilterTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Total project')
-            ->assertSee('Project berjalan')
-            ->assertSee('Project selesai')
-            ->assertSee('Project tertunda')
             ->assertViewHas('summary', [
                 'total' => 3,
                 'in_progress' => 1,
@@ -185,7 +181,12 @@ class ProjectIndexFilterTest extends TestCase
 
         $this->get('/?status=in_progress')
             ->assertOk()
-            ->assertSee('Total project');
+            ->assertViewHas('summary', [
+                'total' => 1,
+                'in_progress' => 1,
+                'completed' => 0,
+                'pending' => 0,
+            ]);
     }
 
     public function test_it_deletes_a_project(): void
