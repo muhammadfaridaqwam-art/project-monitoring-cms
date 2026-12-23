@@ -13,8 +13,8 @@
 </head>
 <body>
     <header class="top-navbar">
-        <a href="{{ route('projects.index') }}" class="brand">
-            <span class="brand-mark"><i class="fa-solid fa-layer-group"></i></span>
+        <a href="{{ route('projects.index') }}" class="brand" aria-label="Project Monitoring Control Center">
+            <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
             <span class="brand-copy">
                 <strong>PROJECT MONITORING</strong>
                 <small>CONTROL CENTER</small>
@@ -28,14 +28,14 @@
             </div>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
+                <button type="submit" class="btn-logout" aria-label="Logout"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Logout</button>
             </form>
         </div>
     </header>
 
     <main class="edit-page-shell">
         <div class="edit-page-top">
-            <a href="{{ route('projects.index') }}" class="edit-back-link">
+            <a href="{{ route('projects.index', request()->only(['search', 'status', 'per_page', 'page'])) }}" class="edit-back-link">
                 <i class="fa-solid fa-arrow-left"></i> Kembali ke daftar project
             </a>
             <span class="result-count"><i class="fa-regular fa-pen-to-square"></i> Project #{{ $project->id }}</span>
@@ -48,7 +48,7 @@
                 <p>Perbarui informasi tim, status, dan detail project ini.</p>
             </div>
             <div class="edit-card-body">
-                <form action="{{ route('projects.update', $project->id) }}" method="POST" class="edit-form">
+                <form action="{{ route('projects.update', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" method="POST" class="edit-form">
                     @csrf
                     @method('PUT')
                     <div class="edit-form-grid">
@@ -94,14 +94,14 @@
                         </div>
                     </div>
                     <div class="edit-form-actions">
-                        <a href="{{ route('projects.index') }}" class="btn-reset"><i class="fa-solid fa-arrow-left"></i> Batal</a>
+                        <a href="{{ route('projects.index', request()->only(['search', 'status', 'per_page', 'page'])) }}" class="btn-reset"><i class="fa-solid fa-arrow-left"></i> Batal</a>
                         <button type="submit" class="btn-save-project"><i class="fa-solid fa-check me-1"></i> Simpan perubahan</button>
                     </div>
                 </form>
 
                 <div class="delete-project-area">
                     <p>Penghapusan project tidak dapat dibatalkan.</p>
-                    <form action="{{ route('projects.destroy', $project->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus project ini?');">
+                    <form action="{{ route('projects.destroy', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" method="POST" onsubmit="return window.confirm(this.dataset.confirmMessage)" data-confirm-message="Yakin ingin menghapus project: {{ $project->nama_project }}?">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn-delete-cms"><i class="fa-regular fa-trash-can"></i> Hapus project</button>

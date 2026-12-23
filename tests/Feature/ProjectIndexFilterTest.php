@@ -33,7 +33,7 @@ class ProjectIndexFilterTest extends TestCase
         ]);
 
         foreach (['Website', 'Alpha', 'Beta'] as $search) {
-            $this->get('/?search=' . $search)
+            $this->get('/?search='.$search)
                 ->assertOk()
                 ->assertSee('Website Koperasi')
                 ->assertDontSee('Aplikasi Inventaris');
@@ -70,6 +70,38 @@ class ProjectIndexFilterTest extends TestCase
             ->assertDontSee('Project Berjalan');
     }
 
+    public function test_it_paginates_projects_with_a_continuing_row_number_and_applies_filters_before_pagination(): void
+    {
+        foreach (range(1, 21) as $number) {
+            Project::create([
+                'nama_project' => 'Project '.str_pad($number, 2, '0', STR_PAD_LEFT),
+                'nama_tim_awal' => 'Tim Alpha',
+                'status' => $number === 21 ? 'Selesai' : 'On progres',
+            ]);
+        }
+
+        $this->get('/?page=2')
+            ->assertOk()
+            ->assertSee('Project 11')
+            ->assertSee('Project 20')
+            ->assertDontSee('Project 01')
+            ->assertSee('Menampilkan 11–20 dari 21 project')
+            ->assertSee('aria-current="page"', false);
+
+        $this->get('/?page=99')
+            ->assertRedirect(route('projects.index', ['page' => 3]));
+
+        $this->get('/?per_page=10&page=1&search=Project+21&status=completed')
+            ->assertOk()
+            ->assertSee('Project 21')
+            ->assertDontSee('Project 20')
+            ->assertSee('Menampilkan 1–1 dari 1 project');
+
+        $this->get('/?search=No+matching+project')
+            ->assertOk()
+            ->assertSee('Tidak ada project yang cocok');
+    }
+
     public function test_new_projects_can_only_use_the_two_project_statuses(): void
     {
         $this->post(route('projects.store'), [
@@ -91,12 +123,17 @@ class ProjectIndexFilterTest extends TestCase
             ->assertOk()
             ->assertSee('Menunggu implementasi lanjutan');
 
-        $this->put(route('projects.update', $project), [
+        $this->put(route('projects.update', $project).'?search=Project&status=completed&per_page=25&page=2', [
             'nama_project' => 'Project Baru',
             'nama_tim_awal' => 'Tim Alpha',
             'status' => 'Selesai',
             'status_detail' => 'Siap dikembangkan',
-        ])->assertRedirect(route('projects.index'));
+        ])->assertRedirect(route('projects.index', [
+            'search' => 'Project',
+            'status' => 'completed',
+            'per_page' => 25,
+            'page' => 2,
+        ]));
 
         $this->assertDatabaseHas('projects', [
             'id' => $project->id,

@@ -14,27 +14,27 @@
 <body>
 
     <header class="top-navbar">
-        <a href="{{ route('projects.index') }}" class="brand">
-            <span class="brand-mark"><i class="fa-solid fa-layer-group"></i></span>
+        <a href="{{ route('projects.index') }}" class="brand" aria-label="Project Monitoring Control Center">
+            <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
             <span class="brand-copy">
                 <strong>PROJECT MONITORING</strong>
                 <small>CONTROL CENTER</small>
             </span>
         </a>
         <div class="user-area">
-            <span class="user-avatar">{{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}</span>
+            <span class="user-avatar" aria-hidden="true">{{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}</span>
             <div class="user-info">
                 <span class="user-label">Signed in as</span>
                 <strong>{{ Auth::user()->name ?? 'admin' }}</strong>
             </div>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
+                <button type="submit" class="btn-logout" aria-label="Logout"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Logout</button>
             </form>
         </div>
     </header>
 
-    <main class="cms-container">
+    <main class="cms-container" id="main-content">
         <section class="page-intro">
             <div>
                 <p class="page-kicker">Workspace / Project management</p>
@@ -42,7 +42,7 @@
                 <p class="page-description">Pantau progres, tim, dan detail setiap project dalam satu tempat.</p>
             </div>
             <button type="button" class="btn-add-project" data-bs-toggle="modal" data-bs-target="#modalTambahProject">
-                <i class="fa-solid fa-plus"></i> Tambah project
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah project
             </button>
         </section>
 
@@ -60,8 +60,8 @@
                         <h2>Daftar project</h2>
                     </div>
                     <span class="result-count" role="status" aria-live="polite" aria-atomic="true">
-                        <i class="fa-solid fa-list-check"></i>
-                        {{ $projects->count() }} ditampilkan
+                        <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                        {{ $projects->count() }} ditampilkan dari {{ $projects->total() }}
                     </span>
                 </div>
 
@@ -70,9 +70,9 @@
                         <strong>Filter &amp; pencarian</strong>
                         <span>Temukan project lebih cepat</span>
                     </div>
-                <form action="{{ route('projects.index') }}" method="GET" class="project-filters">
+                <form action="{{ route('projects.index') }}" method="GET" class="project-filters" aria-label="Pencarian dan filter project">
                     <label class="search-control">
-                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                         <input
                             type="search"
                             name="search"
@@ -83,35 +83,49 @@
                         >
                     </label>
                     <label class="filter-select-control">
-                    <select name="status" class="form-select" aria-label="Filter status proyek">
-                        <option value="">Semua status</option>
-                        <option value="in_progress" @selected(request('status') === 'in_progress')>On progres</option>
-                        <option value="completed" @selected(request('status') === 'completed')>Selesai</option>
-                    </select>
+                        <select name="status" class="form-select" aria-label="Filter status proyek">
+                            <option value="">Semua status</option>
+                            <option value="in_progress" @selected(request('status') === 'in_progress')>On progres</option>
+                            <option value="completed" @selected(request('status') === 'completed')>Selesai</option>
+                        </select>
+                    </label>
+                    <label class="page-size-control">
+                        <span class="visually-hidden">Jumlah project per halaman</span>
+                        <select name="per_page" class="form-select" aria-label="Jumlah project per halaman">
+                            @foreach([10, 25, 50] as $pageSize)
+                                <option value="{{ $pageSize }}" @selected((int) request('per_page', 10) === $pageSize)>{{ $pageSize }} per halaman</option>
+                            @endforeach
+                        </select>
                     </label>
                     <noscript>
-                        <button type="submit" class="btn-search"><i class="fa-solid fa-sliders"></i> Terapkan</button>
+                        <button type="submit" class="btn-search"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Terapkan</button>
                     </noscript>
-                    @if(request('search') || request('status'))
-                        <a href="{{ route('projects.index') }}" class="btn-reset"><i class="fa-solid fa-rotate-left"></i> Reset</a>
+                    @if(request('search') || request('status') || (int) request('per_page', 10) !== 10)
+                        <a href="{{ route('projects.index') }}" class="btn-reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset</a>
                     @endif
                 </form>
                 </div>
 
+            <div class="loading-state" role="status" aria-live="polite">
+                <span class="loading-spinner" aria-hidden="true"></span>
+                Memuat daftar project...
+            </div>
+            <div class="project-results">
             <div class="table-responsive">
-                <table class="table-cms">
+                <table class="table-cms" aria-label="Daftar project">
                     <thead>
                         <tr>
-                            <th>No</th>
-                            <th>Nama project</th>
-                            <th>Tim awal</th>
-                            <th>Kontak awal</th>
-                            <th>Tim lanjutan</th>
-                            <th>Kontak lanjutan</th>
-                            <th>Status</th>
-                            <th>Detail status</th>
-                            <th>Drive</th>
-                            <th>Aksi</th>
+                            <th scope="col" class="column-number">No</th>
+                            <th scope="col">Nama project</th>
+                            <th scope="col">Tim awal</th>
+                            <th scope="col" class="column-secondary">Kontak awal</th>
+                            <th scope="col" class="column-secondary">Tim lanjutan</th>
+                            <th scope="col" class="column-secondary">Kontak lanjutan</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="column-secondary">Detail status</th>
+                            <th scope="col" class="column-secondary">Drive</th>
+                            <th scope="col">Aksi</th>
+                            <th scope="col" class="column-expand">Detail lain</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -123,29 +137,25 @@
                                 $isCompleted = $statusLower === 'selesai' || str_starts_with($statusLower, 'sudah selesai');
                             @endphp
                             <tr>
-                                <td>{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
-                                <td class="project-name-cell">{{ $project->nama_project }}</td>
-                                <td>{{ $project->nama_tim_awal }}</td>
-                                <td>
+                                <td class="column-number" data-label="No">{{ str_pad($projects->firstItem() + $index, 2, '0', STR_PAD_LEFT) }}</td>
+                                <td class="project-name-cell" data-label="Nama project">{{ $project->nama_project }}</td>
+                                <td data-label="Tim awal">{{ $project->nama_tim_awal }}</td>
+                                <td class="column-secondary" data-label="Kontak awal">
                                     @if($waAwal)
-                                        <a href="{{ $waAwal }}" target="_blank" class="wa-link">
-                                            {{ $project->kontak_tim_awal }}
-                                        </a>
+                                        <a href="{{ $waAwal }}" target="_blank" rel="noopener noreferrer" class="wa-link">Chat WhatsApp</a>
                                     @else
                                         <span class="muted-dash">-</span>
                                     @endif
                                 </td>
-                                <td>{{ $project->nama_tim_lanjutan ?: '-' }}</td>
-                                <td>
+                                <td class="column-secondary" data-label="Tim lanjutan">{{ $project->nama_tim_lanjutan ?: '-' }}</td>
+                                <td class="column-secondary" data-label="Kontak lanjutan">
                                     @if($waLanjutan)
-                                        <a href="{{ $waLanjutan }}" target="_blank" class="wa-link">
-                                            {{ $project->kontak_tim_lanjutan }}
-                                        </a>
+                                        <a href="{{ $waLanjutan }}" target="_blank" rel="noopener noreferrer" class="wa-link">Chat WhatsApp</a>
                                     @else
                                         <span class="muted-dash">-</span>
                                     @endif
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     @if($isCompleted)
                                         <span class="status-pill status-completed">Selesai</span>
                                     @elseif(str_starts_with($statusLower, 'on progres'))
@@ -154,35 +164,56 @@
                                         {{ $project->status }}
                                     @endif
                                 </td>
-                                <td class="status-detail-cell">{{ $project->status_detail ?: '-' }}</td>
-                                <td>
-                                    <a href="{{ $project->gdrive_link ?? '#' }}" target="_blank" class="btn-gdrive">
-                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                <td class="column-secondary status-detail-cell" data-label="Detail status">{{ $project->status_detail ?: '-' }}</td>
+                                <td class="column-secondary" data-label="Drive">
+                                    <a href="{{ $project->gdrive_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive" @if(!$project->gdrive_link) aria-disabled="true" @endif>
+                                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                                         <span>Lihat</span>
                                     </a>
                                 </td>
-                                <td>
+                                <td class="actions-cell" data-label="Aksi">
                                     <div class="row-actions">
-                                        <a href="{{ route('projects.edit', $project->id) }}" class="btn-edit-cms">
-                                            <i class="fa-regular fa-pen-to-square"></i>
+                                        <a href="{{ route('projects.edit', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" class="btn-edit-cms">
+                                            <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                                             Edit
                                         </a>
-                                        <form action="{{ route('projects.destroy', $project->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus project ini?');">
+                                        <a href="{{ $project->gdrive_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive mobile-action-view" @if(!$project->gdrive_link) aria-disabled="true" @endif>
+                                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                            <span>Lihat</span>
+                                        </a>
+                                        <form action="{{ route('projects.destroy', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" method="POST" onsubmit="return window.confirm(this.dataset.confirmMessage)" data-confirm-message="Yakin ingin menghapus project: {{ $project->nama_project }}?">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn-delete-cms">
-                                                <i class="fa-regular fa-trash-can"></i>
+                                            <button type="submit" class="btn-delete-cms" aria-label="Hapus {{ $project->nama_project }}">
+                                                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
                                                 Hapus
                                             </button>
                                         </form>
                                     </div>
                                 </td>
+                                <td class="column-expand" data-label="Detail lain">
+                                    <details class="project-extra-details">
+                                        <summary>Lihat detail</summary>
+                                        <dl>
+                                            <dt>Kontak awal</dt>
+                                            <dd>@if($waAwal)<a href="{{ $waAwal }}" target="_blank" rel="noopener noreferrer" class="wa-link">Chat WhatsApp</a>@else-@endif</dd>
+                                            <dt>Tim lanjutan</dt>
+                                            <dd>{{ $project->nama_tim_lanjutan ?: '-' }}</dd>
+                                            <dt>Kontak lanjutan</dt>
+                                            <dd>@if($waLanjutan)<a href="{{ $waLanjutan }}" target="_blank" rel="noopener noreferrer" class="wa-link">Chat WhatsApp</a>@else-@endif</dd>
+                                            <dt>Detail status</dt>
+                                            <dd>{{ $project->status_detail ?: '-' }}</dd>
+                                            <dt>Google Drive</dt>
+                                            <dd>@if($project->gdrive_link)<a href="{{ $project->gdrive_link }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive">Lihat</a>@else-@endif</dd>
+                                        </dl>
+                                    </details>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10">
+                                <td colspan="11">
                                     <div class="empty-state">
-                                        <span class="empty-state-icon"><i class="fa-regular fa-folder-open"></i></span>
+                                        <span class="empty-state-icon" aria-hidden="true"><i class="fa-regular fa-folder-open"></i></span>
                                         <strong>
                                             @if(request('search') || request('status'))
                                                 Tidak ada project yang cocok
@@ -204,6 +235,38 @@
                     </tbody>
                 </table>
             </div>
+            <div class="pagination-footer">
+                <p class="pagination-summary">
+                    Menampilkan {{ $projects->firstItem() ?? 0 }}–{{ $projects->lastItem() ?? 0 }} dari {{ $projects->total() }} project
+                </p>
+                @if($projects->lastPage() > 1)
+                    <nav class="pagination-nav" aria-label="Navigasi halaman project">
+                        <span class="pagination-mobile-summary">Halaman {{ $projects->currentPage() }} dari {{ $projects->lastPage() }}</span>
+                        <div class="pagination-links">
+                            @if($projects->onFirstPage())
+                                <button type="button" class="pagination-control is-disabled" disabled>Sebelumnya</button>
+                            @else
+                                <a class="pagination-control" href="{{ $projects->previousPageUrl() }}" rel="prev">Sebelumnya</a>
+                            @endif
+                            @foreach($projects->linkCollection()->slice(1, -1) as $pageLink)
+                                @if($pageLink['url'] === null)
+                                    <span class="pagination-ellipsis" aria-hidden="true">…</span>
+                                @elseif($pageLink['active'])
+                                    <span class="pagination-page is-current" aria-current="page">{{ $pageLink['label'] }}</span>
+                                @else
+                                    <a class="pagination-page" href="{{ $pageLink['url'] }}" aria-label="Halaman {{ $pageLink['label'] }}">{{ $pageLink['label'] }}</a>
+                                @endif
+                            @endforeach
+                            @if($projects->hasMorePages())
+                                <a class="pagination-control" href="{{ $projects->nextPageUrl() }}" rel="next">Berikutnya</a>
+                            @else
+                                <button type="button" class="pagination-control is-disabled" disabled>Berikutnya</button>
+                            @endif
+                        </div>
+                    </nav>
+                @endif
+            </div>
+            </div>
             </section>
         </div>
     </main>
@@ -214,7 +277,7 @@
                 @csrf
                 <div class="modal-header">
                     <div class="modal-title-wrap">
-                        <span class="modal-title-icon"><i class="fa-solid fa-folder-plus"></i></span>
+                        <span class="modal-title-icon" aria-hidden="true"><i class="fa-solid fa-folder-plus"></i></span>
                         <div>
                             <h5 class="modal-title">Tambah project baru</h5>
                             <p class="modal-title-caption">Lengkapi informasi project yang akan dipantau.</p>
@@ -264,7 +327,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn-save-project"><i class="fa-solid fa-check me-1"></i> Simpan project</button>
+                    <button type="submit" class="btn-save-project"><i class="fa-solid fa-check me-1" aria-hidden="true"></i> Simpan project</button>
                 </div>
             </form>
         </div>
@@ -277,6 +340,7 @@
         if (projectFilters) {
             const searchInput = projectFilters.querySelector('input[name="search"]');
             const statusFilter = projectFilters.querySelector('select[name="status"]');
+            const pageSize = projectFilters.querySelector('select[name="per_page"]');
             const projectsPanel = document.querySelector('.projects-panel');
             let searchTimeout;
             let activeRequest;
@@ -292,6 +356,7 @@
                         url.searchParams.delete(name);
                     }
                 }
+                url.searchParams.delete('page');
 
                 if (activeRequest) {
                     activeRequest.abort();
@@ -313,16 +378,16 @@
 
                     const responseDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
                     const updatedCount = responseDocument.querySelector('.result-count');
-                    const updatedBody = responseDocument.querySelector('.table-cms tbody');
+                    const updatedResults = responseDocument.querySelector('.project-results');
                     const currentCount = projectsPanel.querySelector('.result-count');
-                    const currentBody = projectsPanel.querySelector('.table-cms tbody');
+                    const currentResults = projectsPanel.querySelector('.project-results');
 
-                    if (!updatedCount || !updatedBody || !currentCount || !currentBody) {
+                    if (!updatedCount || !updatedResults || !currentCount || !currentResults) {
                         throw new Error('Filter response did not contain the expected project results.');
                     }
 
                     currentCount.replaceWith(document.importNode(updatedCount, true));
-                    currentBody.replaceWith(document.importNode(updatedBody, true));
+                    currentResults.replaceWith(document.importNode(updatedResults, true));
 
                     const currentReset = projectFilters.querySelector('.btn-reset');
                     const updatedReset = responseDocument.querySelector('.project-filters .btn-reset');
@@ -359,6 +424,10 @@
                 searchTimeout = window.setTimeout(() => projectFilters.requestSubmit(), 250);
             });
             statusFilter.addEventListener('change', () => {
+                window.clearTimeout(searchTimeout);
+                projectFilters.requestSubmit();
+            });
+            pageSize.addEventListener('change', () => {
                 window.clearTimeout(searchTimeout);
                 projectFilters.requestSubmit();
             });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 class ProjectController extends Controller
@@ -13,13 +14,15 @@ class ProjectController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(['in_progress', 'completed'])],
+            'per_page' => ['nullable', Rule::in([10, 25, 50])],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $projects = Project::query()
             ->when($filters['search'] ?? null, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     foreach (['nama_project', 'nama_tim_awal', 'nama_tim_lanjutan'] as $column) {
-                        $query->orWhere($column, 'like', '%' . $search . '%');
+                        $query->orWhere($column, 'like', '%'.$search.'%');
                     }
                 });
             })
@@ -34,7 +37,14 @@ class ProjectController extends Controller
                 }
             })
             ->orderBy('id', 'asc')
-            ->get();
+            ->paginate((int) ($filters['per_page'] ?? 10))
+            ->appends($filters);
+
+        if ($projects->currentPage() > $projects->lastPage()) {
+            $filters['page'] = $projects->lastPage();
+
+            return redirect()->route('projects.index', $filters);
+        }
 
         return view('projects.index', compact('projects'));
     }
@@ -77,12 +87,17 @@ class ProjectController extends Controller
 
         $project->update($validated);
 
-        return redirect()->route('projects.index')->with('success', 'Project berhasil diperbarui.');
+        return redirect()
+            ->route('projects.index', Arr::only($request->query(), ['search', 'status', 'per_page', 'page']))
+            ->with('success', 'Project berhasil diperbarui.');
     }
 
-    public function destroy(Project $project)
+    public function destroy(Request $request, Project $project)
     {
         $project->delete();
-        return redirect()->route('projects.index')->with('success', 'Project berhasil dihapus.');
+
+        return redirect()
+            ->route('projects.index', Arr::only($request->query(), ['search', 'status', 'per_page', 'page']))
+            ->with('success', 'Project berhasil dihapus.');
     }
 }
