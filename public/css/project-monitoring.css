@@ -41,15 +41,7 @@ body {
 }
 
 body:not(.login-page)::before {
-    position: fixed;
-    z-index: -1;
-    inset: 72px 0 auto 0;
-    height: 220px;
-    background:
-        linear-gradient(135deg, rgba(49, 94, 233, 0.055), transparent 48%),
-        linear-gradient(315deg, rgba(118, 86, 214, 0.035), transparent 42%);
-    content: "";
-    pointer-events: none;
+    display: none;
 }
 
 a {
@@ -61,6 +53,35 @@ input,
 select,
 textarea {
     font: inherit;
+}
+
+button,
+.btn-logout,
+.btn-add-project,
+.btn-save-project,
+.btn-login,
+.btn-search,
+.btn-reset,
+.btn-gdrive,
+.btn-edit-cms,
+.btn-delete-cms,
+.pagination-control,
+.pagination-page,
+.login-layout summary {
+    cursor: pointer;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+summary {
+    transition:
+        border-color 140ms ease,
+        background-color 140ms ease,
+        color 140ms ease,
+        box-shadow 140ms ease;
 }
 
 .top-navbar {
@@ -78,6 +99,16 @@ textarea {
     background: rgba(255, 255, 255, 0.96);
     box-shadow: 0 1px 10px rgba(21, 29, 43, 0.025);
     backdrop-filter: blur(14px);
+}
+
+.top-navbar::after {
+    position: absolute;
+    right: max(24px, calc((100vw - 1240px) / 2));
+    bottom: -1px;
+    width: 72px;
+    height: 2px;
+    background: var(--blue);
+    content: "";
 }
 
 .brand,
@@ -183,8 +214,8 @@ textarea {
 }
 
 .cms-container {
-    width: min(1240px, calc(100% - 48px));
-    margin: 36px auto 64px;
+    width: min(1240px, calc(100% - 64px));
+    margin: 44px auto 72px;
 }
 
 .page-intro {
@@ -218,7 +249,7 @@ textarea {
 }
 
 .page-intro h1 {
-    font-size: 34px;
+    font-size: 36px;
     line-height: 1.16;
 }
 
@@ -231,6 +262,7 @@ textarea {
 .page-description {
     margin: 8px 0 0;
     font-size: 16px;
+    line-height: 1.65;
 }
 
 .btn-add-project,
@@ -281,6 +313,20 @@ textarea {
     box-shadow: var(--shadow);
 }
 
+.projects-panel {
+    position: relative;
+}
+
+.projects-panel::before {
+    position: absolute;
+    top: -1px;
+    left: 24px;
+    width: 44px;
+    height: 2px;
+    background: var(--blue);
+    content: "";
+}
+
 .panel-heading {
     display: flex;
     width: 100%;
@@ -293,7 +339,7 @@ textarea {
 .panel-heading h2 {
     margin: 0;
     color: var(--text);
-    font-size: 22px;
+    font-size: 24px;
     line-height: 1.25;
 }
 
@@ -323,7 +369,7 @@ textarea {
 .filter-panel {
     display: grid;
     width: auto;
-    grid-template-columns: 150px minmax(0, 1fr);
+    grid-template-columns: 158px minmax(0, 1fr);
     align-items: center;
     gap: 16px;
     margin: 0 24px 20px;
@@ -381,11 +427,11 @@ textarea {
 
 .filter-select-control,
 .page-size-control {
-    min-width: 180px;
+    min-width: 190px;
 }
 
 .page-size-control {
-    min-width: 150px;
+    min-width: 158px;
 }
 
 .form-control,
@@ -470,7 +516,7 @@ textarea {
 
 .table-cms {
     width: 100%;
-    min-width: 1180px;
+    min-width: 1240px;
     margin: 0;
     border-collapse: separate;
     border-spacing: 0;
@@ -513,11 +559,11 @@ textarea {
 }
 
 .table-cms tbody td {
-    height: 58px;
-    padding: 12px 10px;
+    height: 64px;
+    padding: 14px 12px;
     border-bottom: 1px solid #edf0f3;
     color: var(--text-soft);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
     text-align: left;
     vertical-align: middle;
@@ -540,7 +586,7 @@ textarea {
 .project-name-cell {
     min-width: 150px;
     color: var(--text) !important;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
 }
 
@@ -925,11 +971,8 @@ textarea {
     flex-direction: column;
     justify-content: space-between;
     padding: 40px;
-    background:
-        linear-gradient(rgba(49, 94, 233, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(49, 94, 233, 0.035) 1px, transparent 1px),
-        var(--surface-blue);
-    background-size: 24px 24px;
+    border-right: 1px solid var(--line);
+    background: var(--surface-blue);
 }
 
 .login-brand {
@@ -1085,6 +1128,17 @@ textarea:focus-visible,
 summary:focus-visible {
     outline: 3px solid rgba(49, 94, 233, 0.20);
     outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
 }
 
 @media (max-width: 1100px) {
