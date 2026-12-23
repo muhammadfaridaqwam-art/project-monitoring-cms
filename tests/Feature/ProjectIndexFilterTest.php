@@ -152,6 +152,42 @@ class ProjectIndexFilterTest extends TestCase
             ->assertSessionHasErrors('status');
     }
 
+    public function test_it_shows_real_project_summary_for_the_active_filters(): void
+    {
+        Project::create([
+            'nama_project' => 'Project Berjalan',
+            'nama_tim_awal' => 'Tim Alpha',
+            'status' => 'On progres',
+        ]);
+        Project::create([
+            'nama_project' => 'Project Selesai',
+            'nama_tim_awal' => 'Tim Beta',
+            'status' => 'Selesai',
+        ]);
+        Project::create([
+            'nama_project' => 'Project Tertunda',
+            'nama_tim_awal' => 'Tim Gamma',
+            'status' => 'Belum dimulai',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Total project')
+            ->assertSee('Project berjalan')
+            ->assertSee('Project selesai')
+            ->assertSee('Project tertunda')
+            ->assertViewHas('summary', [
+                'total' => 3,
+                'in_progress' => 1,
+                'completed' => 1,
+                'pending' => 1,
+            ]);
+
+        $this->get('/?status=in_progress')
+            ->assertOk()
+            ->assertSee('Total project');
+    }
+
     public function test_it_deletes_a_project(): void
     {
         $project = Project::create([

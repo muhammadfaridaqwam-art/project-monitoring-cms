@@ -18,7 +18,7 @@ class ProjectController extends Controller
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $projects = Project::query()
+        $filteredQuery = Project::query()
             ->when($filters['search'] ?? null, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     foreach (['nama_project', 'nama_tim_awal', 'nama_tim_lanjutan'] as $column) {
@@ -35,7 +35,21 @@ class ProjectController extends Controller
                             ->orWhereRaw('LOWER(status) LIKE ?', ['sudah selesai%']);
                     });
                 }
-            })
+            });
+
+        $summary = [
+            'total' => (clone $filteredQuery)->count(),
+            'in_progress' => (clone $filteredQuery)->whereRaw('LOWER(status) LIKE ?', ['on progres%'])->count(),
+            'completed' => (clone $filteredQuery)
+                ->where(function ($query) {
+                    $query->whereRaw('LOWER(status) = ?', ['selesai'])
+                        ->orWhereRaw('LOWER(status) LIKE ?', ['sudah selesai%']);
+                })
+                ->count(),
+        ];
+        $summary['pending'] = max(0, $summary['total'] - $summary['in_progress'] - $summary['completed']);
+
+        $projects = (clone $filteredQuery)
             ->orderBy('id', 'asc')
             ->paginate((int) ($filters['per_page'] ?? 10))
             ->appends($filters);
@@ -46,7 +60,7 @@ class ProjectController extends Controller
             return redirect()->route('projects.index', $filters);
         }
 
-        return view('projects.index', compact('projects'));
+        return view('projects.index', compact('projects', 'summary'));
     }
 
     public function store(Request $request)

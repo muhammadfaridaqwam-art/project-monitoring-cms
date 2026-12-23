@@ -48,36 +48,41 @@
                 <p>Perbarui informasi tim, status, dan detail project ini.</p>
             </div>
             <div class="edit-card-body">
+                @if($errors->any())
+                    <div class="alert alert-danger mb-3" role="alert">
+                        Periksa kembali {{ $errors->count() }} field yang belum valid.
+                    </div>
+                @endif
                 <form action="{{ route('projects.update', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" method="POST" class="edit-form">
                     @csrf
                     @method('PUT')
                     <div class="edit-form-grid">
                         <div class="span-2">
-                            <label class="form-label">Nama project</label>
-                            <input type="text" name="nama_project" class="form-control" value="{{ old('nama_project', $project->nama_project) }}" required>
+                            <label class="form-label">Nama project <span class="required-mark" aria-label="Wajib">*</span></label>
+                            <input type="text" name="nama_project" class="form-control" value="{{ old('nama_project', $project->nama_project) }}" placeholder="Nama project" required>
                         </div>
                         <div>
-                            <label class="form-label">Nama tim awal</label>
-                            <input type="text" name="nama_tim_awal" class="form-control" value="{{ old('nama_tim_awal', $project->nama_tim_awal) }}" required>
+                            <label class="form-label">Nama tim awal <span class="required-mark" aria-label="Wajib">*</span></label>
+                            <input type="text" name="nama_tim_awal" class="form-control" value="{{ old('nama_tim_awal', $project->nama_tim_awal) }}" placeholder="Nama tim atau PIC" required>
                         </div>
                         <div>
                             <label class="form-label">Kontak tim awal</label>
-                            <input type="text" name="kontak_tim_awal" class="form-control" value="{{ old('kontak_tim_awal', $project->kontak_tim_awal) }}">
+                            <input type="text" name="kontak_tim_awal" class="form-control" value="{{ old('kontak_tim_awal', $project->kontak_tim_awal) }}" placeholder="Nomor WhatsApp PIC">
                         </div>
                         <div>
                             <label class="form-label">Nama tim lanjutan</label>
-                            <input type="text" name="nama_tim_lanjutan" class="form-control" value="{{ old('nama_tim_lanjutan', $project->nama_tim_lanjutan) }}">
+                            <input type="text" name="nama_tim_lanjutan" class="form-control" value="{{ old('nama_tim_lanjutan', $project->nama_tim_lanjutan) }}" placeholder="Kosongkan jika belum ada">
                         </div>
                         <div>
                             <label class="form-label">Kontak tim lanjutan</label>
-                            <input type="text" name="kontak_tim_lanjutan" class="form-control" value="{{ old('kontak_tim_lanjutan', $project->kontak_tim_lanjutan) }}">
+                            <input type="text" name="kontak_tim_lanjutan" class="form-control" value="{{ old('kontak_tim_lanjutan', $project->kontak_tim_lanjutan) }}" placeholder="Nomor WhatsApp PIC lanjutan">
                         </div>
                         <div>
                             @php
                                 $statusLower = strtolower($project->status);
                                 $isCompleted = $statusLower === 'selesai' || str_starts_with($statusLower, 'sudah selesai');
                             @endphp
-                            <label class="form-label">Status proyek</label>
+                            <label class="form-label">Status project <span class="required-mark" aria-label="Wajib">*</span></label>
                             <select name="status" class="form-select" required>
                                 <option value="" disabled>Pilih status proyek</option>
                                 <option value="On progres" @selected(old('status', str_starts_with($statusLower, 'on progres') ? 'On progres' : null) === 'On progres')>On progres</option>
@@ -101,14 +106,64 @@
 
                 <div class="delete-project-area">
                     <p>Penghapusan project tidak dapat dibatalkan.</p>
-                    <form action="{{ route('projects.destroy', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" method="POST" onsubmit="return window.confirm(this.dataset.confirmMessage)" data-confirm-message="Yakin ingin menghapus project: {{ $project->nama_project }}?">
+                    <form action="{{ route('projects.destroy', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" method="POST" class="delete-project-form">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-delete-cms"><i class="fa-regular fa-trash-can"></i> Hapus project</button>
+                        <button type="button" class="btn-delete-cms" data-confirm-delete data-project-name="{{ $project->nama_project }}"><i class="fa-regular fa-trash-can"></i> Hapus project</button>
                     </form>
                 </div>
             </div>
         </section>
     </main>
+
+    <div class="modal fade" id="modalHapusProject" tabindex="-1" aria-labelledby="modalHapusProjectTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content confirm-modal">
+                <div class="confirm-modal-icon" aria-hidden="true"><i class="fa-solid fa-trash-can"></i></div>
+                <h2 id="modalHapusProjectTitle">Hapus project?</h2>
+                <p><strong class="delete-project-name"></strong> akan dihapus dari daftar project. Tindakan ini tidak dapat dibatalkan.</p>
+                <div class="confirm-modal-actions">
+                    <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn-modal-danger" id="confirmDeleteProject">Hapus project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let deleteForm = null;
+        const deleteModalElement = document.querySelector('#modalHapusProject');
+        const deleteModal = deleteModalElement ? bootstrap.Modal.getOrCreateInstance(deleteModalElement) : null;
+
+        document.querySelectorAll('[data-confirm-delete]').forEach((button) => {
+            button.addEventListener('click', () => {
+                deleteForm = button.closest('.delete-project-form');
+                const name = button.dataset.projectName;
+                const nameElement = deleteModalElement?.querySelector('.delete-project-name');
+                if (nameElement) {
+                    nameElement.textContent = name;
+                }
+                deleteModal?.show();
+            });
+        });
+
+        document.querySelector('#confirmDeleteProject')?.addEventListener('click', (event) => {
+            if (!deleteForm) {
+                return;
+            }
+            event.currentTarget.disabled = true;
+            event.currentTarget.innerHTML = '<span class="button-spinner" aria-hidden="true"></span> Menghapus...';
+            deleteForm.submit();
+        });
+
+        document.querySelector('.edit-form')?.addEventListener('submit', (event) => {
+            const submitButton = event.currentTarget.querySelector('[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<span class="button-spinner" aria-hidden="true"></span> Menyimpan...';
+            }
+        });
+    </script>
 </body>
 </html>

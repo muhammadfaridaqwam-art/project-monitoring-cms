@@ -37,7 +37,11 @@
     <main class="cms-container" id="main-content">
         <section class="page-intro">
             <div>
-                <p class="page-kicker">Workspace / Project management</p>
+                <nav class="page-breadcrumb" aria-label="Breadcrumb">
+                    <span>Workspace</span>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <strong>Project management</strong>
+                </nav>
                 <h1>Project monitoring</h1>
                 <p class="page-description">Pantau progres, tim, dan detail setiap project dalam satu tempat.</p>
             </div>
@@ -48,10 +52,45 @@
 
         <div class="cms-card-body">
             @if(session('success'))
-                <div class="alert alert-success py-2 px-3 mb-3">
-                    {{ session('success') }}
+                <div class="toast-notification" role="status" aria-live="polite">
+                    <span class="toast-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                    <span>{{ session('success') }}</span>
+                    <button type="button" class="toast-close" aria-label="Tutup notifikasi">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
                 </div>
             @endif
+
+            <section class="stats-grid" aria-label="Ringkasan project">
+                <article class="stat-card">
+                    <div class="stat-card-copy">
+                        <span>Total project</span>
+                        <strong>{{ $summary['total'] }}</strong>
+                    </div>
+                    <span class="stat-icon stat-icon-primary" aria-hidden="true"><i class="fa-solid fa-folder-tree"></i></span>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-card-copy">
+                        <span>Project berjalan</span>
+                        <strong>{{ $summary['in_progress'] }}</strong>
+                    </div>
+                    <span class="stat-icon stat-icon-progress" aria-hidden="true"><i class="fa-solid fa-spinner"></i></span>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-card-copy">
+                        <span>Project selesai</span>
+                        <strong>{{ $summary['completed'] }}</strong>
+                    </div>
+                    <span class="stat-icon stat-icon-success" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-card-copy">
+                        <span>Project tertunda</span>
+                        <strong>{{ $summary['pending'] }}</strong>
+                    </div>
+                    <span class="stat-icon stat-icon-warning" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
+                </article>
+            </section>
 
             <section class="projects-panel">
                 <div class="panel-heading">
@@ -173,18 +212,18 @@
                                 </td>
                                 <td class="actions-cell" data-label="Aksi">
                                     <div class="row-actions">
-                                        <a href="{{ route('projects.edit', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" class="btn-edit-cms">
+                                        <a href="{{ route('projects.edit', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" class="btn-edit-cms" title="Edit project" aria-label="Edit {{ $project->nama_project }}">
                                             <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                                             Edit
                                         </a>
-                                        <a href="{{ $project->gdrive_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive mobile-action-view" @if(!$project->gdrive_link) aria-disabled="true" @endif>
+                                        <a href="{{ $project->gdrive_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive mobile-action-view" title="Buka Google Drive" @if(!$project->gdrive_link) aria-disabled="true" @endif>
                                             <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                                             <span>Lihat</span>
                                         </a>
-                                        <form action="{{ route('projects.destroy', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" method="POST" onsubmit="return window.confirm(this.dataset.confirmMessage)" data-confirm-message="Yakin ingin menghapus project: {{ $project->nama_project }}?">
+                                        <form action="{{ route('projects.destroy', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" method="POST" class="delete-project-form">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn-delete-cms" aria-label="Hapus {{ $project->nama_project }}">
+                                            <button type="button" class="btn-delete-cms" data-confirm-delete title="Hapus project" data-project-name="{{ $project->nama_project }}" aria-label="Hapus {{ $project->nama_project }}">
                                                 <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
                                                 Hapus
                                             </button>
@@ -271,6 +310,22 @@
         </div>
     </main>
 
+    <div class="modal fade" id="modalHapusProject" tabindex="-1" aria-labelledby="modalHapusProjectTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content confirm-modal">
+                <div class="confirm-modal-icon" aria-hidden="true">
+                    <i class="fa-solid fa-trash-can"></i>
+                </div>
+                <h2 id="modalHapusProjectTitle">Hapus project?</h2>
+                <p><strong class="delete-project-name"></strong> akan dihapus dari daftar project. Tindakan ini tidak dapat dibatalkan.</p>
+                <div class="confirm-modal-actions">
+                    <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn-modal-danger" id="confirmDeleteProject">Hapus project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="modalTambahProject" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <form action="{{ route('projects.store') }}" method="POST" class="modal-content add-project-modal">
@@ -286,29 +341,41 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
+                    @if($errors->any())
+                        <div class="alert alert-danger mb-3" role="alert">
+                            Periksa kembali field yang belum valid.
+                        </div>
+                    @endif
                     <div class="mb-3">
-                        <label class="form-label">Nama Project</label>
-                        <input type="text" name="nama_project" class="form-control" required>
+                        <label class="form-label">Nama project <span class="required-mark" aria-label="Wajib">*</span></label>
+                        <input type="text" name="nama_project" class="form-control" value="{{ old('nama_project') }}" placeholder="Contoh: Implementasi dashboard" required>
                     </div>
+                    <fieldset class="form-fieldset">
+                        <legend>Informasi tim</legend>
                     <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label">Nama Tim Awal</label>
-                        <input type="text" name="nama_tim_awal" class="form-control" required>
+                        <label class="form-label">Nama tim awal <span class="required-mark" aria-label="Wajib">*</span></label>
+                        <input type="text" name="nama_tim_awal" class="form-control" value="{{ old('nama_tim_awal') }}" placeholder="Nama tim atau PIC" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Kontak Tim Awal (WA)</label>
-                        <input type="text" name="kontak_tim_awal" class="form-control" placeholder="wa.me/+628... atau 08...">
+                        <label class="form-label">Kontak tim awal (WhatsApp)</label>
+                        <input type="text" name="kontak_tim_awal" class="form-control" value="{{ old('kontak_tim_awal') }}" placeholder="wa.me/+628... atau 08...">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Nama Tim Lanjutan</label>
-                        <input type="text" name="nama_tim_lanjutan" class="form-control">
+                        <label class="form-label">Nama tim lanjutan</label>
+                        <input type="text" name="nama_tim_lanjutan" class="form-control" value="{{ old('nama_tim_lanjutan') }}" placeholder="Kosongkan jika belum ada">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Kontak Tim Lanjutan (WA)</label>
-                        <input type="text" name="kontak_tim_lanjutan" class="form-control">
+                        <label class="form-label">Kontak tim lanjutan (WhatsApp)</label>
+                        <input type="text" name="kontak_tim_lanjutan" class="form-control" value="{{ old('kontak_tim_lanjutan') }}" placeholder="Nomor WhatsApp PIC lanjutan">
                     </div>
+                    </div>
+                    </fieldset>
+                    <fieldset class="form-fieldset">
+                        <legend>Status dan dokumentasi</legend>
+                    <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label">Status Proyek</label>
+                        <label class="form-label">Status project <span class="required-mark" aria-label="Wajib">*</span></label>
                         <select name="status" class="form-select" required>
                             <option value="" selected disabled>Pilih status proyek</option>
                             <option value="On progres" @selected(old('status') === 'On progres')>On progres</option>
@@ -316,14 +383,15 @@
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Google Drive Link</label>
-                        <input type="url" name="gdrive_link" class="form-control" placeholder="https://drive.google.com/...">
+                        <label class="form-label">Link Google Drive</label>
+                        <input type="url" name="gdrive_link" class="form-control" value="{{ old('gdrive_link') }}" placeholder="https://drive.google.com/...">
                     </div>
                     <div class="col-12">
-                        <label class="form-label">Detail Status</label>
-                        <textarea name="status_detail" class="form-control" rows="2" maxlength="2000">{{ old('status_detail') }}</textarea>
+                        <label class="form-label">Detail status</label>
+                        <textarea name="status_detail" class="form-control" rows="3" maxlength="2000" placeholder="Ringkasan progres, kendala, atau catatan berikutnya">{{ old('status_detail') }}</textarea>
                     </div>
                     </div>
+                    </fieldset>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
@@ -335,6 +403,49 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        let deleteForm = null;
+        const deleteModalElement = document.querySelector('#modalHapusProject');
+        const deleteModal = deleteModalElement ? bootstrap.Modal.getOrCreateInstance(deleteModalElement) : null;
+
+        document.querySelectorAll('[data-confirm-delete]').forEach((button) => {
+            button.addEventListener('click', () => {
+                deleteForm = button.closest('.delete-project-form');
+                const name = button.dataset.projectName;
+                const nameElement = deleteModalElement?.querySelector('.delete-project-name');
+                if (nameElement) {
+                    nameElement.textContent = name;
+                }
+                deleteModal?.show();
+            });
+        });
+
+        document.querySelector('#confirmDeleteProject')?.addEventListener('click', (event) => {
+            if (!deleteForm) {
+                return;
+            }
+            event.currentTarget.disabled = true;
+            event.currentTarget.innerHTML = '<span class="button-spinner" aria-hidden="true"></span> Menghapus...';
+            deleteForm.submit();
+        });
+
+        document.querySelector('.toast-close')?.addEventListener('click', (event) => {
+            event.currentTarget.closest('.toast-notification')?.remove();
+        });
+
+        document.querySelectorAll('#modalTambahProject form, .edit-form').forEach((form) => {
+            form.addEventListener('submit', (event) => {
+                const submitButton = form.querySelector('[type="submit"]');
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = '<span class="button-spinner" aria-hidden="true"></span> Menyimpan...';
+                }
+            });
+        });
+
+        @if($errors->any())
+            bootstrap.Modal.getOrCreateInstance(document.querySelector('#modalTambahProject')).show();
+        @endif
+
         const projectFilters = document.querySelector('.project-filters');
 
         if (projectFilters) {
