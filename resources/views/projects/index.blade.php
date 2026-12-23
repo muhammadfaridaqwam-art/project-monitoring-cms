@@ -6,7 +6,7 @@
     <title>PROJECT MONITORING CMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/project-monitoring.css') }}">
@@ -34,7 +34,17 @@
         </div>
     </header>
 
-    <main class="cms-container" id="main-content">
+    <div class="admin-layout">
+        <aside class="admin-sidebar" aria-label="Navigasi utama">
+            <nav class="admin-nav">
+                <span class="admin-nav-label">Menu</span>
+                <a href="{{ route('projects.index') }}" class="admin-nav-item is-active" aria-current="page">
+                    <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                    <span>Project</span>
+                </a>
+            </nav>
+        </aside>
+        <main class="cms-container" id="main-content">
         <section class="page-intro">
             <div>
                 <nav class="page-breadcrumb" aria-label="Breadcrumb">
@@ -308,7 +318,8 @@
             </div>
             </section>
         </div>
-    </main>
+        </main>
+    </div>
 
     <div class="modal fade" id="modalHapusProject" tabindex="-1" aria-labelledby="modalHapusProjectTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
