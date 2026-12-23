@@ -34,17 +34,7 @@
         </div>
     </header>
 
-    <div class="admin-layout">
-        <aside class="admin-sidebar" aria-label="Navigasi utama">
-            <nav class="admin-nav">
-                <span class="admin-nav-label">Menu</span>
-                <a href="{{ route('projects.index') }}" class="admin-nav-item is-active" aria-current="page">
-                    <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-                    <span>Project</span>
-                </a>
-            </nav>
-        </aside>
-        <main class="cms-container" id="main-content">
+    <main class="cms-container" id="main-content">
         <section class="page-intro">
             <div>
                 <nav class="page-breadcrumb" aria-label="Breadcrumb">
@@ -318,8 +308,7 @@
             </div>
             </section>
         </div>
-        </main>
-    </div>
+    </main>
 
     <div class="modal fade" id="modalHapusProject" tabindex="-1" aria-labelledby="modalHapusProjectTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
