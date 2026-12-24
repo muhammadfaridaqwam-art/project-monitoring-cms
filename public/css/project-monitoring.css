@@ -300,7 +300,7 @@ button, a, summary { cursor: pointer; }
 .projects-panel[aria-busy="true"] .loading-state { display:flex; }
 .loading-spinner, .button-spinner { display:inline-block; width:16px; height:16px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin 700ms linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
-.mobile-action-view, .project-extra-details { display:none; }
+.mobile-action-view { display:none; }
 
 .add-project-modal, .confirm-modal { overflow:hidden; border:0; border-radius:18px; box-shadow:0 24px 70px rgba(20,33,54,.22); }
 .add-project-modal .modal-header { align-items:flex-start; padding:21px 24px; border-bottom:1px solid #edf0f5; background:#fff; }
@@ -408,7 +408,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     .table-cms tbody tr { margin:12px; border:1px solid #e4e9f1; border-radius:14px; background:#fff; }
     .table-cms tbody td { height:auto; padding:10px 14px; border:0; text-align:left; }
     .table-cms tbody td::before { display:block; margin-bottom:3px; color:#8793a7; content:attr(data-label); font-size:9px; font-weight:800; text-transform:uppercase; }
-    .table-cms .column-secondary, .table-cms .column-expand { display:none; }
+    .table-cms .column-secondary { display:none; }
     .row-actions { justify-content:flex-start; flex-wrap:wrap; }
     .mobile-action-view { display:inline-flex; }
     .pagination-footer { align-items:flex-start; flex-direction:column; padding:14px 16px; }

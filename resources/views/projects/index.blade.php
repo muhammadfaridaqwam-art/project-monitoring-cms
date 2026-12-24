@@ -128,7 +128,6 @@
                             <th scope="col" class="column-secondary">Detail status</th>
                             <th scope="col" class="column-secondary">Drive</th>
                             <th scope="col">Aksi</th>
-                            <th scope="col" class="column-expand">Detail lain</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -194,27 +193,10 @@
                                         </form>
                                     </div>
                                 </td>
-                                <td class="column-expand" data-label="Detail lain">
-                                    <details class="project-extra-details">
-                                        <summary>Lihat detail</summary>
-                                        <dl>
-                                            <dt>Kontak awal</dt>
-                                            <dd>@if($waAwal)<a href="{{ $waAwal }}" target="_blank" rel="noopener noreferrer" class="wa-link">Chat WhatsApp</a>@else-@endif</dd>
-                                            <dt>Tim lanjutan</dt>
-                                            <dd>{{ $project->nama_tim_lanjutan ?: '-' }}</dd>
-                                            <dt>Kontak lanjutan</dt>
-                                            <dd>@if($waLanjutan)<a href="{{ $waLanjutan }}" target="_blank" rel="noopener noreferrer" class="wa-link">Chat WhatsApp</a>@else-@endif</dd>
-                                            <dt>Detail status</dt>
-                                            <dd>{{ $project->status_detail ?: '-' }}</dd>
-                                            <dt>Google Drive</dt>
-                                            <dd>@if($project->gdrive_link)<a href="{{ $project->gdrive_link }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive">Lihat</a>@else-@endif</dd>
-                                        </dl>
-                                    </details>
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="11">
+                                <td colspan="10">
                                     <div class="empty-state">
                                         <span class="empty-state-icon" aria-hidden="true"><i class="fa-regular fa-folder-open"></i></span>
                                         <strong>
