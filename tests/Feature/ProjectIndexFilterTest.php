@@ -152,6 +152,31 @@ class ProjectIndexFilterTest extends TestCase
             ->assertSessionHasErrors('status');
     }
 
+    public function test_it_renders_clickable_whatsapp_icons_for_each_available_contact(): void
+    {
+        Project::create([
+            'nama_project' => 'Project Kontak',
+            'nama_tim_awal' => 'Tim Alpha',
+            'kontak_tim_awal' => '081234567890',
+            'nama_tim_lanjutan' => 'Tim Beta',
+            'kontak_tim_lanjutan' => 'wa.me/628765432100',
+            'status' => 'On progres',
+        ]);
+        Project::create([
+            'nama_project' => 'Project Tanpa Kontak',
+            'nama_tim_awal' => 'Tim Gamma',
+            'status' => 'Selesai',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('https://wa.me/6281234567890', false)
+            ->assertSee('https://wa.me/628765432100', false)
+            ->assertSee('fa-whatsapp', false)
+            ->assertSee('Hubungi melalui WhatsApp')
+            ->assertDontSee('Chat WhatsApp');
+    }
+
     public function test_it_shows_real_project_summary_not_limited_by_active_filters(): void
     {
         Project::create([

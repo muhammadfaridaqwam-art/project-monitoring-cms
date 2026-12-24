@@ -188,17 +188,21 @@
                                 <td class="column-number" data-label="No">{{ str_pad($projects->firstItem() + $index, 2, '0', STR_PAD_LEFT) }}</td>
                                 <td class="project-name-cell" data-label="Nama project">{{ $project->nama_project }}</td>
                                 <td data-label="Tim awal">{{ $project->nama_tim_awal }}</td>
-                                <td class="column-secondary" data-label="Kontak awal">
+                                <td class="column-secondary wa-contact-cell" data-label="Kontak awal">
                                     @if($waAwal)
-                                        <a href="{{ $waAwal }}" target="_blank" rel="noopener noreferrer" class="wa-link">Chat WhatsApp</a>
+                                        <a href="{{ $waAwal }}" target="_blank" rel="noopener noreferrer" class="wa-link" title="Hubungi melalui WhatsApp" aria-label="Hubungi melalui WhatsApp">
+                                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                        </a>
                                     @else
                                         <span class="muted-dash">-</span>
                                     @endif
                                 </td>
                                 <td class="column-secondary" data-label="Tim lanjutan">{{ $project->nama_tim_lanjutan ?: '-' }}</td>
-                                <td class="column-secondary" data-label="Kontak lanjutan">
+                                <td class="column-secondary wa-contact-cell" data-label="Kontak lanjutan">
                                     @if($waLanjutan)
-                                        <a href="{{ $waLanjutan }}" target="_blank" rel="noopener noreferrer" class="wa-link">Chat WhatsApp</a>
+                                        <a href="{{ $waLanjutan }}" target="_blank" rel="noopener noreferrer" class="wa-link" title="Hubungi melalui WhatsApp" aria-label="Hubungi melalui WhatsApp">
+                                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                        </a>
                                     @else
                                         <span class="muted-dash">-</span>
                                     @endif

@@ -451,8 +451,25 @@ summary:focus-visible {
     font-size: 10px;
 }
 .project-name-cell { color: var(--ink-black)!important; font-weight: 600; }
-.wa-link { color: var(--ledger-navy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
-.wa-link:hover { color: var(--registry-blue); }
+.wa-link {
+    display: inline-flex;
+    width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: #25D366;
+    font-size: 23px;
+    line-height: 1;
+    text-decoration: none;
+}
+.wa-link:hover {
+    border-color: #b8ddc6;
+    background: #f2faf5;
+    color: #1faa59;
+}
+.wa-contact-cell { text-align: center!important; }
 .muted-dash { color: #9a9a9a; }
 .status-pill {
     display: inline-flex;
