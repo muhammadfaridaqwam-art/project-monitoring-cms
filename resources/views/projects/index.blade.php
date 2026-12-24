@@ -6,7 +6,7 @@
     <title>PROJECT MONITORING CMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/project-monitoring.css') }}">
@@ -55,6 +55,15 @@
                     </button>
                 </div>
             @endif
+            @if(session('export_error'))
+                <div class="toast-notification toast-notification-error" role="alert" aria-live="assertive">
+                    <span class="toast-icon"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></span>
+                    <span>{{ session('export_error') }}</span>
+                    <button type="button" class="toast-close" aria-label="Tutup notifikasi">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+            @endif
 
             <section class="projects-panel">
                 <div class="panel-heading">
@@ -62,10 +71,47 @@
                         <p class="section-kicker">Project register</p>
                         <h2>Daftar project</h2>
                     </div>
-                    <span class="result-count" role="status" aria-live="polite" aria-atomic="true">
-                        <i class="fa-solid fa-list-check" aria-hidden="true"></i>
-                        {{ $projects->count() }} ditampilkan dari {{ $projects->total() }}
-                    </span>
+                    <div class="panel-actions">
+                        <span class="result-count" role="status" aria-live="polite" aria-atomic="true">
+                            <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                            {{ $projects->count() }} ditampilkan dari {{ $projects->total() }}
+                        </span>
+                        <a
+                            href="{{ route('projects.export.excel', request()->only(['search', 'status'])) }}"
+                            class="btn-export btn-export-excel"
+                            data-export-format="Excel"
+                        >
+                            <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
+                            Export Excel
+                        </a>
+                        <a
+                            href="{{ route('projects.export.pdf', request()->only(['search', 'status'])) }}"
+                            class="btn-export btn-export-pdf"
+                            data-export-format="PDF"
+                        >
+                            <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+                            Export PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="project-summary-cards" aria-label="Ringkasan statistik project">
+                    <article class="summary-card summary-card-total">
+                        <span class="summary-card-label">TOTAL PROJECT</span>
+                        <strong class="summary-card-value">{{ $summary['total'] }}</strong>
+                    </article>
+                    <article class="summary-card summary-card-completed">
+                        <span class="summary-card-label">PROJECT SELESAI</span>
+                        <strong class="summary-card-value">{{ $summary['completed'] }}</strong>
+                    </article>
+                    <article class="summary-card summary-card-progress">
+                        <span class="summary-card-label">ON PROGRESS</span>
+                        <strong class="summary-card-value">{{ $summary['in_progress'] }}</strong>
+                    </article>
+                    <article class="summary-card summary-card-pending">
+                        <span class="summary-card-label">BELUM DIMULAI</span>
+                        <strong class="summary-card-value">{{ $summary['pending'] }}</strong>
+                    </article>
                 </div>
 
                 <div class="filter-panel">
@@ -377,6 +423,26 @@
 
         document.querySelector('.toast-close')?.addEventListener('click', (event) => {
             event.currentTarget.closest('.toast-notification')?.remove();
+        });
+
+        document.querySelectorAll('[data-export-format]').forEach((button) => {
+            button.addEventListener('click', (event) => {
+                if (button.classList.contains('is-loading')) {
+                    event.preventDefault();
+                    return;
+                }
+
+                button.classList.add('is-loading');
+                button.setAttribute('aria-busy', 'true');
+                const originalContent = button.innerHTML;
+                button.innerHTML = '<span class="button-spinner" aria-hidden="true"></span> Menyiapkan ' + button.dataset.exportFormat;
+
+                window.setTimeout(() => {
+                    button.classList.remove('is-loading');
+                    button.removeAttribute('aria-busy');
+                    button.innerHTML = originalContent;
+                }, 2500);
+            });
         });
 
         document.querySelectorAll('#modalTambahProject form, .edit-form').forEach((form) => {

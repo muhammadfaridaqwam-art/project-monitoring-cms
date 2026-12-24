@@ -1,437 +1,197 @@
-# HashiCorp — Style Reference
-> midnight control room with violet neon — a dark technical surface where a glowing hexagonal cube serves as the only chromatic anchor
+# Baselayer — Style Reference
+> Baselayer — electric ledger in midnight. Treat the interface as an institutional document opened onto a luminous risk-analysis console.
 
-**Theme:** dark
+**Theme:** light
 
 Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
 
-HashiCorp operates a midnight control-room aesthetic: near-black canvases swallow the page, letting a single electric violet-blue brand signal carry every interactive moment. Headlines use a custom geometric sans at heavy weights with tight negative tracking, giving typography a compressed, confident posture rather than airy elegance. The 3D hexagonal cube render — glowing violet and indigo — is the signature visual, appearing wherever the brand needs to feel tangible. Surfaces stay nearly flat with hairline borders and almost imperceptible shadows; the depth comes from gradient washes, not elevation. Body copy is achromatic, generously sized, and unornamented, letting the brand blue do the work of guiding attention through links, active states, and tab indicators.
+Baselayer pairs a white editorial site canvas with deep-navy product worlds, using electric blue as a concentrated systems signal rather than a universal decoration. Large Season VF serif statements sit in generous blank space, while Uncut Sans carries compact navigation and Modern Era Mono turns labels, actions, and data language into operational notation. Product visuals are framed as flat verification consoles: sharp divisions, 1px rules, small 4px corners, grid fields, status rows, and plus-sign registration marks.
 
-## Tokens — Colors
+## Colors
 
-| Name | Value | Token | Role |
-|------|-------|-------|------|
-| Void Canvas | `#000000` | `--color-void-canvas` | Primary page background, hero foundation, footer base — the near-black void that absorbs all other content |
-| Onyx Surface | `#0d0e12` | `--color-onyx-surface` | Elevated cards, panels, input fields, secondary surface layer above the void |
-| Obsidian Plate | `#15181e` | `--color-obsidian-plate` | Highest elevation tier — modals, popovers, overlay containers |
-| Ash Text | `#656a76` | `--color-ash-text` | Muted body copy, helper text, metadata, placeholder content |
-| Steel Secondary | `#3b3d45` | `--color-steel-secondary` | Icon strokes, decorative line work, tertiary UI elements |
-| Graphite Border | `#b2b6bd` | `--color-graphite-border` | Borders, dividers, inactive control outlines at mid-contrast |
-| Fog Divider | `#d5d7db` | `--color-fog-divider` | High-frequency dividers, light borders, subtle separators, partner logo treatment |
-| Bone | `#e0e2e5` | `--color-bone` | Button borders on filled controls, hairline outlines |
-| Chalk | `#efeff1` | `--color-chalk` | Primary text on dark surfaces, headings, body copy at highest contrast |
-| Pure White | `#ffffff` | `--color-pure-white` | Maximum-contrast text, filled button text, the brightest surface accent |
-| Brand Cobalt | `#2264d6` | `--color-brand-cobalt` | Primary brand color — active nav items, links, icon fills, tab indicators, the dominant chromatic signal |
-| Signal Blue | `#2b89ff` | `--color-signal-blue` | Blue supporting accent for decorative details and low-frequency emphasis. Do not promote it to the primary CTA color |
-| Hyperlink Violet | `#1060ff` | `--color-hyperlink-violet` | Violet supporting accent for decorative details and low-frequency emphasis. Do not promote it to the primary CTA color |
-| Plum Glass | `#42225b` | `--color-plum-glass` | Badge background fill, decorative deep-violet surface for category tags |
-| Amethyst Edge | `#b457ff` | `--color-amethyst-edge` | Badge borders, violet accent strokes, decorative outline highlights |
-| Violet Dawn | `#6c81ff` | `--color-violet-dawn` | Gradient origin — the cool blue-violet start of the hero and cube illumination |
-| Iris Glow | `#c08dff` | `--color-iris-glow` | Gradient terminus — warm violet end of the hero gradient, the lighter face of the 3D cube render |
+| Name | Value | Role |
+|------|-------|------|
+| Ledger Navy | `linear-gradient(90deg, #09234f 0%, #384ce3 100%)` | Hero bands, dark navigation, footer fields, and filled conversion controls — a dense blue-black base makes the electric interface panels appear illuminated |
+| Registry Blue | `#384ce3` | Product-console fields, logo marks, data-grid illumination, and active visual accents — vivid blue reads as a live system signal against Ledger Navy |
+| Network Teal | `#1888a2` | Large feature-panel backgrounds and linked capability blocks — teal separates a data domain from the navy-and-blue product environment |
+| Paper White | `#ffffff` | Page backgrounds, light header surfaces, cards, reversed type, logo rails, and hairline divisions |
+| Ink Black | `#000000` | Editorial headlines, body copy, black feature panels, customer marks, and dark interface text |
+| Carbon | `#121012` | Near-black feature surfaces and dark data-card backgrounds |
+| Mint Paper | `#eff5f0` | Pale alternate panels, metric-card surfaces, and subdued content blocks |
+| Sky Paper | `#c4f0ff` | Pale blue feature surfaces, interface outlines, and diagram highlights |
+| Rule Gray | `#e5e5e5` | 1px navigation separators, card divisions, and light-page rules |
+| Steel Rule | `#ced3dc` | Cool 1px borders around light navigation controls and structured interface fields |
+| Quiet Gray | `#595959` | Muted interface text and secondary navigation copy |
 
-## Tokens — Typography
+## Typography
 
-### system-ui — Body copy, navigation links, button labels, form inputs, badges — the workhorse text stack. System UI at 15–16px with 1.6–1.71 line-height creates generous, readable body text. Weight 500 for nav emphasis, 600 for button labels. No custom tracking, relying on the platform's default kerning. · `--font-system-ui`
-- **Substitute:** -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue
-- **Weights:** 400, 500, 600
-- **Sizes:** 13, 14, 15, 16, 17px
-- **Line height:** 1.5–1.71 for body, 1.2 for compact UI text
-- **Role:** Body copy, navigation links, button labels, form inputs, badges — the workhorse text stack. System UI at 15–16px with 1.6–1.71 line-height creates generous, readable body text. Weight 500 for nav emphasis, 600 for button labels. No custom tracking, relying on the platform's default kerning.
+### Season VF — Editorial display and section headings. The 515 variable weight avoids the hard authority of a bold headline; its near-touching 1.02 leading lets multi-line statements behave like a single typographic object.
+- **Substitute:** Cormorant Garamond
+- **Weights:** 515
+- **Sizes:** 40px, 48px, 56px, 72px
+- **Line height:** 1.02, 1.10, 1.15
+- **Letter spacing:** -0.36px at 72px, -0.24px at 48px, -0.005em across the family
 
-### Hashicorp Sans — All headings and display text — a custom geometric sans with tight negative tracking (-0.01em) that compresses the headline posture. Weight 700 at 82px anchors the hero; weight 600 carries section headings. The +0.1em positive tracking appears on uppercase eyebrow labels, creating a wide-spaced technical caption register. 'kern' feature enabled for tight headline kerning. · `--font-hashicorp-sans`
-- **Substitute:** Inter, Space Grotesk, or General Sans
-- **Weights:** 600, 700
-- **Sizes:** 13, 17, 19, 26, 34, 42, 52, 82px
-- **Line height:** 1.17–1.21 for display, 1.35 for subheadings, 1.69 for body-sized usages
-- **Letter spacing:** -0.01em on display sizes, +0.1em on uppercase eyebrow labels
-- **OpenType features:** `"kern"`
-- **Role:** All headings and display text — a custom geometric sans with tight negative tracking (-0.01em) that compresses the headline posture. Weight 700 at 82px anchors the hero; weight 600 carries section headings. The +0.1em positive tracking appears on uppercase eyebrow labels, creating a wide-spaced technical caption register. 'kern' feature enabled for tight headline kerning.
+### Uncut Sans — Navigation, body copy, panel headings, cards, lists, and product-interface labels. Tight tracking at larger sans steps gives diagrams and capability panels a compressed technical cadence.
+- **Substitute:** DM Sans
+- **Weights:** 400, 500
+- **Sizes:** 13px, 15px, 16px, 18px, 20px, 22px, 24px, 30px, 60px, 64px
+- **Line height:** 0.80, 1.00, 1.25, 1.35, 1.40, 1.50
+- **Letter spacing:** -0.023em, -0.020em, -0.010em, -0.009em
 
-### Arial — Arial — detected in extracted data but not described by AI · `--font-arial`
-- **Weights:** 400
-- **Sizes:** 16px
-- **Line height:** 1.2
-- **Role:** Arial — detected in extracted data but not described by AI
+### Modern Era Mono — Uppercase eyebrow labels, links, navigation utilities, status language, and button text. Mono labels make calls to action and field annotations feel like instructions from the verification system rather than promotional UI.
+- **Substitute:** IBM Plex Mono
+- **Weights:** 500
+- **Sizes:** 12px, 14px, 16px
+- **Line height:** 1.15
+- **Letter spacing:** normal
 
 ### Type Scale
 
-| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
-|------|--------|--------|------|-------------|----------------|-------|
-| caption | — | — | 13px | 1.5 | 0.1px | `--text-caption` |
-| body | — | — | 16px | 1.69 | — | `--text-body` |
-| subheading | — | — | 19px | 1.35 | -0.01px | `--text-subheading` |
-| heading-sm | — | — | 26px | 1.21 | -0.01px | `--text-heading-sm` |
-| heading | — | — | 34px | 1.19 | -0.01px | `--text-heading` |
-| heading-lg | — | — | 42px | 1.18 | -0.01px | `--text-heading-lg` |
-| display | — | — | 82px | 1.17 | -0.01px | `--text-display` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing |
+|------|--------|--------|------|-------------|----------------|
+| eyebrow | Modern Era Mono | 500 | 12px | 1.15 | 0px |
+| nav | Uncut Sans | 500 | 15px | 0.8 | 0px |
+| body | Uncut Sans | 400 | 16px | 1.5 | 0px |
+| mono-action | Modern Era Mono | 500 | 16px | 1.15 | 0px |
+| body-large | Uncut Sans | 400 | 20px | 1.4 | -0.18px |
+| panel-heading | Uncut Sans | 500 | 24px | 1.35 | -0.24px |
+| section-heading | Season VF | 515 | 48px | 1.1 | -0.24px |
+| hero-display | Season VF | 515 | 72px | 1.02 | -0.36px |
 
-## Tokens — Spacing & Shapes
+## Spacing & Layout
 
 **Base unit:** 4px
 
 **Density:** comfortable
 
-### Spacing Scale
-
-| Name | Value | Token |
-|------|-------|-------|
-| 4 | 4px | `--spacing-4` |
-| 8 | 8px | `--spacing-8` |
-| 12 | 12px | `--spacing-12` |
-| 16 | 16px | `--spacing-16` |
-| 20 | 20px | `--spacing-20` |
-| 24 | 24px | `--spacing-24` |
-| 32 | 32px | `--spacing-32` |
-| 40 | 40px | `--spacing-40` |
-| 48 | 48px | `--spacing-48` |
-| 64 | 64px | `--spacing-64` |
-| 88 | 88px | `--spacing-88` |
-| 96 | 96px | `--spacing-96` |
-| 128 | 128px | `--spacing-128` |
+- **Page max-width:** 1312px
+- **Section gap:** 32px
+- **Card padding:** 20px
+- **Element gap:** 12px
 
 ### Border Radius
 
-| Element | Value |
-|---------|-------|
-| nav | 4px |
-| cards | 8px |
-| badges | 4px |
-| inputs | 4px |
-| buttons | 4px |
-
-### Shadows
-
-| Name | Value | Token |
-|------|-------|-------|
-| subtle | `rgba(97, 104, 117, 0.05) 0px 1px 1px 0px, rgba(97, 104, 1...` | `--shadow-subtle` |
-| subtle-2 | `rgba(101, 106, 118, 0.05) 0px 1px 1px 0px, rgba(101, 106,...` | `--shadow-subtle-2` |
-| subtle-3 | `rgba(97, 104, 117, 0.1) 0px 1px 2px 1px inset` | `--shadow-subtle-3` |
-
-### Layout
-
-- **Page max-width:** 1200px
-- **Section gap:** 64px
-- **Card padding:** 24px
-- **Element gap:** 16px
+- **cards:** 0px
+- **links:** 4px
+- **buttons:** 4px
+- **navigation:** 4px
 
 ## Components
 
-### Hero Gradient Banner
-**Role:** Full-bleed dark hero with diagonal violet-blue gradient sweep
+### Dark Desktop Header
+**Role:** Hero and dark-section navigation shell
 
-Background #000000 base with linear-gradient(-45deg, #6c81ff → #c08dff) sweeping from upper-right toward lower-left, creating a luminous angled band. Headline at 82px Hashicorp Sans weight 700 in #efeff1, tracking -0.82px. Subtext at 17px system-ui weight 400 in #b2b6bd. No card surface — text sits directly on the gradient void. Padding ~80px vertical, content centered or left-aligned within 1200px max-width.
+Use an 80px-tall Ledger Navy #09234f bar with Paper White #ffffff logo and navigation. Keep a 1px Paper White divider at reduced opacity; navigation labels use Uncut Sans 15px/500 at 12px line-height.
 
-### Announcement Pill
-**Role:** Inline editorial announcement above the hero headline
+### Light Sticky Header
+**Role:** Scrolled navigation shell
 
-Compact pill at ~4px radius containing a tag chip (e.g. 'Do Cloud Right, Explained') with #b457ff border on #42225b fill, followed by descriptive text at 13–14px in #d5d7db, and a 'Watch now →' link in #2b89ff. Horizontal flex layout with 8–12px gaps, vertical padding ~3–4px. Functions as a content teaser, not a primary action.
+Use a Paper White #ffffff 80px bar with Ink Black #000000 navigation, Registry Blue #384ce3 logo treatment, and a 1px Rule Gray #e5e5e5 bottom rule. Navigation labels use Uncut Sans 15px/500 at 12px line-height.
 
-### Outlined Ghost Button
-**Role:** Secondary CTA on dark surfaces
+### Dark Outline Utility Button
+**Role:** Sign-in utility control on dark navigation
 
-Transparent fill with 1px solid #efeff1 border at 4px radius. Text in #efeff1 at 15px system-ui weight 500, padding 11px 19px. The standard 'Meet The Infrastructure Cloud' / 'Learn more' variant. Box-shadow: rgba(97,104,117,0.05) 0px 1px 1px, rgba(97,104,117,0.05) 0px 2px 2px — barely-there depth that whispers elevation rather than declaring it.
+Set Paper White #ffffff text and a 1px Paper White border on transparent background, 4px radius, and Modern Era Mono 16px/500 uppercase text at 18.4px line-height.
 
-### Filled Primary Button
-**Role:** Primary conversion action
+### Light Outline Utility Button
+**Role:** Sign-in utility control on light navigation
 
-Solid #2b89ff fill with white text at 15px system-ui weight 600, 4px radius, padding 11px 19px. The 'Get started' variant — the highest-saturation chromatic button in the system, used sparingly to mark the single most important action on a page.
+Set Ink Black #000000 text on transparent Paper White #ffffff, with a 1px Steel Rule #ced3dc border, 4px radius, and Modern Era Mono 16px/500 uppercase text at 18.4px line-height.
 
-### Text Link Button
-**Role:** Tertiary navigation action
+### Navy Filled Conversion Button
+**Role:** High-commitment navigation and hero control
 
-No border, no fill. Text in #efeff1 at 15px system-ui weight 500, often paired with an icon (e.g. '→' for 'Try HCP'). Padding minimal. The 'Log in' / 'Contact us' style — relies on hover color shift to #2b89ff for affordance.
+Fill with Ledger Navy #09234f, use Paper White #ffffff Modern Era Mono 16px/500 uppercase text, 4px radius, and 20px padding on all sides.
 
-### Top Navigation Bar
-**Role:** Primary site navigation
+### Editorial Hero
+**Role:** Centered opening statement over the product field
 
-Transparent over hero, then #0d0e12 on scroll. Logo (hexagonal H mark) at left, nav items at 15px system-ui weight 500 in #b2b6bd, with the active item underlined in #2264d6. Right-aligned action cluster: ghost login + outlined contact + filled get-started. Height ~64px, horizontal padding 24–48px. The nav maintains 4px radius on interactive items.
+Center a Season VF 72px/515 headline with 73.44px line-height and -0.36px tracking in Paper White #ffffff over Ledger Navy #09234f. Place the conversion control beneath it with a 20px gap, then let the product console rise from the lower edge.
 
-### Partner Logo Bar
-**Role:** Social proof band beneath hero
+### Verification Console
+**Role:** Product demonstration card
 
-Section header 'TRUSTED BY LEADING ORGANIZATIONS' in uppercase Hashicorp Sans weight 600, tracked at +0.1em, size 13px, color #b2b6bd. Below: horizontal row of partner logos rendered in #d5d7db at uniform height ~24px, evenly spaced with 32–48px gaps. Logos are monochrome — no original brand color survives the dark-mode treatment.
+Build a Registry Blue #384ce3 primary field with Paper White #ffffff inset rows, a 1px Sky Paper #c4f0ff outline, 4px corners, and 20px internal padding. Use Uncut Sans for entity names and Modern Era Mono 12px/500 for compact labels and metadata.
 
-### Feature Split Section
-**Role:** Two-column editorial feature block
+### Data-Grid Backdrop
+**Role:** Technical atmosphere behind product demonstrations
 
-Left column: eyebrow label (Hashicorp Sans 13px uppercase +0.1em in #b2b6bd) + headline (Hashicorp Sans 34–42px weight 700 in #efeff1) + body text (16px system-ui in #b2b6bd with inline links in #2b89ff) + action buttons. Right column: 3D render or product visual. Gap between columns ~64px. Section background #0d0e12 to differentiate from void canvas.
+Place a low-contrast Registry Blue #384ce3 cross-grid over Ledger Navy #09234f, bounded by thin vertical rules and marked with isolated Paper White #ffffff plus signs. Keep this decorative layer flat with no shadow.
 
-### 3D Hexagonal Cube Render
-**Role:** Signature brand visual element
+### Customer Logo Rail
+**Role:** Institutional social-proof band
 
-A glowing isometric hexagonal prism rendered in 3D, with faces lit by the violet-to-blue gradient (#6c81ff → #c08dff) and a soft purple underglow on the surface below. The HashiCorp 'H' logo is debossed on the top face. Subtle line drawings of architectural/circuit elements extend from the base. This is the system's hero visual — the single piece of recognizable brand imagery.
+Use a Paper White #ffffff full-width field with Ink Black #000000 partner marks aligned in one horizontal row. Separate the rail from adjacent material with 1px Rule Gray #e5e5e5 lines; do not place logos in rounded containers.
 
-### Tab Navigation
-**Role:** Content section switching control
+### Customer Story Mosaic
+**Role:** Editorial proof module
 
-Horizontal tabs at top of a content section. Inactive tabs: 17px system-ui weight 500 in #656a76. Active tab: same size/weight in #efeff1 with a 2px underline in #2264d6. 4px radius on any background hover state. Tabs separated by 24–32px horizontal gap.
+Compose square and rectangular cells without card rounding: Paper White #ffffff quote cells, photographic portrait crops, Mint Paper #eff5f0 brand cells, and Ink Black #000000 logo cells. Divide cells with 1px Rule Gray #e5e5e5; use 20px padding for copy cells.
 
-### Resource Card
-**Role:** Editorial content card for resources/reports
+### Metric Tile
+**Role:** Evidence statistic block
 
-Background #0d0e12 with 1px #15181 border, 8px radius. Padding 24px. Contains a feature image (16:9 or similar), then a headline (Hashicorp Sans 19px weight 600 in #efeff1) and descriptive text (15px system-ui in #b2b6bd). No drop shadow — separation is purely from the border and surface contrast.
+Use a flat Mint Paper #eff5f0 or Paper White #ffffff tile with 20px padding, 0px radius, and 1px Rule Gray #e5e5e5 division. Set the metric label in Modern Era Mono 12px/500 uppercase and the large value in Season VF with Ink Black #000000 text.
 
-### Featured Report Card
-**Role:** Hero-sized content card with gradient thumbnail
+### Capability Surface Link
+**Role:** Large linked capability panel
 
-Larger variant of the resource card. Thumbnail uses a full-bleed gradient (e.g. linear-gradient(-45deg, #ff8791, #f9b571) for warm accent) with an embedded chart/visual. Headline at 26px Hashicorp Sans weight 600, body at 15px. Occupies roughly 2/3 of the row width with companion text cards stacked on the right.
+Use full-bleed, square-cornered panels in Network Teal #1888a2, Sky Paper #c4f0ff, Ink Black #000000, or Ledger Navy #09234f. Apply 20px padding; pair Uncut Sans 20px/400 copy with a Modern Era Mono 16px/500 uppercase link treatment.
 
-### Badge / Category Tag
-**Role:** Compact metadata label
+### API Registry Card Trio
+**Role:** Three-part product explainer
 
-Small pill at 4px radius with 1px border. Default variant: #b457ff border on transparent or #42225b fill, text in #efeff1 at 13px Hashicorp Sans weight 600 with +0.1em tracking. Used for content categorization (e.g. 'What's new', 'Webinars & events'). Padding ~3px 8px.
+Arrange three adjacent 0px-radius cards with 1px Steel Rule #ced3dc borders: a Carbon #121012 identity card with Paper White text, then Paper White #ffffff assessment cards with Ink Black text. Use 20px padding and 12px internal gaps.
 
-### Input Field
-**Role:** Form input on dark surface
+### Underlined Mono Text Link
+**Role:** Editorial secondary link
 
-Background #0d0e12, 1px #3b3d45 border, 4px radius. Text in #efeff1 at 16px system-ui, placeholder in #656a76. Inset shadow: rgba(97,104,117,0.1) 0px 1px 2px 1px inset for subtle depression. Focus state: border shifts to #2b89ff. Padding 11px 16px.
+Use Ink Black #000000 or Paper White #ffffff Modern Era Mono 16px/500 uppercase text with a 1px current-color underline and 4px link radius. Preserve transparent fill and avoid pill backgrounds.
 
 ## Do's and Don'ts
 
 ### Do
-- Use #000000 as the primary page background and layer surfaces in the order #000000 → #0d0e12 → #15181 for incremental elevation
-- Apply #2264d6 exclusively for active states, active nav items, and tab indicators — never as a decorative fill
-- Set all heading text in Hashicorp Sans weight 600–700 with -0.01em letter-spacing for the compressed, confident posture
-- Use the +0.1em tracking on Hashicorp Sans weight 600 at 13px for uppercase eyebrow labels (section headers, 'TRUSTED BY' bands)
-- Maintain 4px radius on all interactive controls (buttons, inputs, badges, nav items) and reserve 8px for content cards
-- Keep shadows at rgba(97,104,117,0.05) opacity — depth should be felt, not seen
-- Use the violet-to-blue gradient (#6c81ff → #c08dff) as a directional light source on hero sections and the 3D cube render
+- Use Paper White #ffffff as the default canvas and reserve Ledger Navy #09234f for large hero, navigation, footer, and system-field bands.
+- Set display statements in Season VF 515; use 72px/73.44px with -0.36px tracking for hero-scale type and 48px/52.8px with -0.24px tracking for major section headings.
+- Set navigation labels in Uncut Sans 15px/500 at 12px line-height.
+- Set uppercase operational labels and conversion text in Modern Era Mono 16px/500 at 18.4px line-height.
+- Use 1px Rule Gray #e5e5e5 or Steel Rule #ced3dc borders instead of shadows.
+- Keep cards square at 0px radius; use 4px only for buttons, links, navigation controls, and product-console corners.
+- Use the 4px base unit with 12px element gaps, 20px component padding, and 32px section gaps.
 
 ### Don't
-- Do not introduce additional chromatic colors — the brand signal is singular and frequency matters
-- Do not use rounded radii above 8px; this system is geometric and precise, not friendly or soft
-- Do not use drop shadows darker than 10% opacity — heavy shadows break the void-canvas illusion
-- Do not use #2264d6 or #2b89ff as a background fill for buttons; the filled primary button is the only exception and uses #2b89ff sparingly
-- Do not mix positive and negative letter-spacing within the same heading; pick one tracking register per block
-- Do not let body text drop below 14px or above 17px — the 15–16px sweet spot is the readable standard
-- Do not use full-color partner logos in the trust bar; all logos must be rendered in #d5d7db to maintain the monochrome band
-
-## Surfaces
-
-| Level | Name | Value | Purpose |
-|-------|------|-------|---------|
-| 1 | Void Canvas | `#000000` | Primary page background — the base void against which all content floats |
-| 2 | Onyx Surface | `#0d0e12` | Cards, input fields, content sections that need to separate from the void |
-| 3 | Obsidian Plate | `#15181` | Modals, popovers, elevated overlays requiring maximum separation |
+- Do not round content cards, logo tiles, photographs, or large capability surfaces beyond 0px.
+- Do not use pill buttons, badges, or 9999px radii; button and utility-control radius is 4px.
+- Do not apply drop shadows to cards, product windows, or navigation.
+- Do not set display headlines in Uncut Sans or Modern Era Mono; reserve Season VF 515 for statement-level headings.
+- Do not use Registry Blue #384ce3 as a universal filled action treatment; confine it to product-system fields, marks, and active visual signals.
+- Do not introduce gradients outside the Ledger Navy #09234f to Registry Blue #384ce3 system-field transition.
+- Do not replace the dark-field grid, thin rules, and plus markers with generic floating decorative shapes.
 
 ## Elevation
 
-- **Outlined Ghost Button:** `rgba(97, 104, 117, 0.05) 0px 1px 1px 0px, rgba(97, 104, 117, 0.05) 0px 2px 2px 0px`
-- **Top Navigation:** `rgba(101, 106, 118, 0.05) 0px 1px 1px 0px, rgba(101, 106, 118, 0.05) 0px 2px 2px 0px`
-- **Input Field:** `rgba(97, 104, 117, 0.1) 0px 1px 2px 1px inset`
+Avoid box shadows. Sections, cards, and product windows establish depth through hard 1px borders, opposing surface colors, grid overlays, and overlap at the edge of a dark field.
+
+## Surfaces
+
+- **Paper White** (`#ffffff`) — Default page canvas, customer-story field, logo rail, and light header.
+- **Mint Paper** (`#eff5f0`) — Alternate metric and capability panel.
+- **Sky Paper** (`#c4f0ff`) — Pale technical panel and interface highlight.
+- **Ledger Navy** (`#09234f`) — Hero, dark navigation, footer, and product-system field.
+- **Carbon** (`#121012`) — Highest-contrast capability block and dark data-card surface.
 
 ## Imagery
 
-The visual language is dominated by 3D renders rather than photography. The signature asset is an illuminated hexagonal prism (representing the HashiCorp 'H' logo in volumetric form) rendered in a violet-to-blue gradient with a soft underglow. Supporting visuals include abstract gradient washes, data charts, and subtle architectural/circuit line drawings. Photography is absent — this is a UI-first, object-first visual system. Partner logos are flattened to monochrome. The density is low: one hero image per section, with text occupying the majority of visual real estate.
+Imagery is text-dominant and product-led. Verification dashboards are contained technical illustrations with blue console fields, thin linework, data rows, and grid backdrops; they overlap dark sections rather than appearing as device mockups. Customer proof uses one tightly cropped studio portrait in a square editorial mosaic, surrounded by black partner marks and typographic statistic tiles. Icons are sparse, geometric, and mostly monochrome; plus-sign registration marks and small status symbols act as system notation rather than decorative iconography.
 
 ## Layout
 
-Full-bleed dark canvases with content constrained to a 1200px max-width centered column. The hero is a full-viewport dark gradient with centered (or slightly left-aligned) headline. Sections alternate between #000000 and #0d0e12 backgrounds to create visual rhythm without light/dark polarity. Content follows a repeating 2-column split pattern: text-left/visual-right, with generous 64px section gaps. Tab-driven resource sections use a 1-large-plus-2-small asymmetric grid. The nav is a fixed top bar that transitions from transparent (over hero) to solid #0d0e12 (on scroll). Overall density is spacious — one concept per section, with breathing room between blocks.
-
-## Agent Prompt Guide
-
-## Quick Color Reference
-- text: #efeff1
-- background: #000000
-- surface: #0d0e12
-- border: #3b3d45
-- accent: #2264d6 (active states, links)
-- primary action: no distinct CTA color
-
-## Example Component Prompts
-
-No distinct primary action color was observed; use the extracted neutral button treatments instead of inventing a filled CTA color.
-
-2. **Feature Split Section**: Two-column layout, 64px gap. Left: eyebrow label in Hashicorp Sans 13px weight 600 uppercase, +1.3px tracking, color #b2b6bd. Headline in Hashicorp Sans 42px weight 700, #efeff1, -0.42px tracking. Body in system-ui 16px weight 400, #b2b6bd, with inline links in #2b89ff. Right: 3D hexagonal cube render with violet-blue gradient faces.
-
-3. **Tab Navigation + Content**: Tabs row — inactive in system-ui 17px weight 500 #656a76, active in #efeff1 with 2px #2264d6 underline. Below: resource card on #0d0e12 surface, 1px #15181e border, 8px radius, 24px padding. Card headline in Hashicorp Sans 19px weight 600 #efeff1, body in system-ui 15px #b2b6bd.
-
-4. **Partner Logo Bar**: Section header 'TRUSTED BY LEADING ORGANIZATIONS' in Hashicorp Sans 13px weight 600, tracking +1.3px, color #b2b6bd. Horizontal logo row, all logos rendered in monochrome #d5d7db, ~24px height, 32–48px gaps.
-
-5. **Badge Component**: 4px radius pill, 1px #b457ff border, transparent fill, text in Hashicorp Sans 13px weight 600 uppercase with +1.3px tracking, color #efeff1. Padding 3px 8px.
+The page is a max-width 1312px editorial site interrupted by full-bleed dark product fields. A centered Ledger Navy hero places a large white statement above an overlapping verification-console demonstration; the initial dark header switches to a Paper White sticky header as the page enters the white content field. White sections use broad vertical pauses, centered Season VF statements, logo rails, 1px horizontal divisions, and asymmetric customer-story mosaics that mix quote copy, portrait crop, marks, and metrics. Product explanation returns to centered copy over a three-card registry demonstration, while large colored capability surfaces create full-width tonal breaks. Desktop navigation is a single top bar with a left logo, compact horizontal links, and right-side utility controls.
 
 ## Similar Brands
 
-- **Vercel** — Same dark-void canvas with electric accent color and geometric sans display type, though Vercel uses a warmer accent and more gradient washes
-- **Linear** — Identical compressed headline tracking, dark near-black surface, and a single vivid chromatic accent (purple for Linear, blue-violet for HashiCorp) that marks every interactive moment
-- **Stripe** — Same gradient-from-edges hero treatment and 3D brand mark as the section anchor, though Stripe's canvas is lighter
-- **PlanetScale** — Matching dark enterprise aesthetic with restrained typography, a single saturated brand signal, and 3D geometric brand visuals
-
-## Quick Start
-
-### CSS Custom Properties
-
-```css
-:root {
-  /* Colors */
-  --color-void-canvas: #000000;
-  --color-onyx-surface: #0d0e12;
-  --color-obsidian-plate: #15181e;
-  --color-ash-text: #656a76;
-  --color-steel-secondary: #3b3d45;
-  --color-graphite-border: #b2b6bd;
-  --color-fog-divider: #d5d7db;
-  --color-bone: #e0e2e5;
-  --color-chalk: #efeff1;
-  --color-pure-white: #ffffff;
-  --color-brand-cobalt: #2264d6;
-  --color-signal-blue: #2b89ff;
-  --color-hyperlink-violet: #1060ff;
-  --color-plum-glass: #42225b;
-  --color-amethyst-edge: #b457ff;
-  --color-violet-dawn: #6c81ff;
-  --color-iris-glow: #c08dff;
-
-  /* Typography — Font Families */
-  --font-system-ui: 'system-ui', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-hashicorp-sans: 'Hashicorp Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-arial: 'Arial', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
-  /* Typography — Scale */
-  --text-caption: 13px;
-  --leading-caption: 1.5;
-  --tracking-caption: 0.1px;
-  --text-body: 16px;
-  --leading-body: 1.69;
-  --text-subheading: 19px;
-  --leading-subheading: 1.35;
-  --tracking-subheading: -0.01px;
-  --text-heading-sm: 26px;
-  --leading-heading-sm: 1.21;
-  --tracking-heading-sm: -0.01px;
-  --text-heading: 34px;
-  --leading-heading: 1.19;
-  --tracking-heading: -0.01px;
-  --text-heading-lg: 42px;
-  --leading-heading-lg: 1.18;
-  --tracking-heading-lg: -0.01px;
-  --text-display: 82px;
-  --leading-display: 1.17;
-  --tracking-display: -0.01px;
-
-  /* Typography — Weights */
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-
-  /* Spacing */
-  --spacing-unit: 4px;
-  --spacing-4: 4px;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
-  --spacing-16: 16px;
-  --spacing-20: 20px;
-  --spacing-24: 24px;
-  --spacing-32: 32px;
-  --spacing-40: 40px;
-  --spacing-48: 48px;
-  --spacing-64: 64px;
-  --spacing-88: 88px;
-  --spacing-96: 96px;
-  --spacing-128: 128px;
-
-  /* Layout */
-  --page-max-width: 1200px;
-  --section-gap: 64px;
-  --card-padding: 24px;
-  --element-gap: 16px;
-
-  /* Border Radius */
-  --radius-md: 4px;
-  --radius-lg: 8px;
-
-  /* Named Radii */
-  --radius-nav: 4px;
-  --radius-cards: 8px;
-  --radius-badges: 4px;
-  --radius-inputs: 4px;
-  --radius-buttons: 4px;
-
-  /* Shadows */
-  --shadow-subtle: rgba(97, 104, 117, 0.05) 0px 1px 1px 0px, rgba(97, 104, 117, 0.05) 0px 2px 2px 0px;
-  --shadow-subtle-2: rgba(101, 106, 118, 0.05) 0px 1px 1px 0px, rgba(101, 106, 118, 0.05) 0px 2px 2px 0px;
-  --shadow-subtle-3: rgba(97, 104, 117, 0.1) 0px 1px 2px 1px inset;
-
-  /* Surfaces */
-  --surface-void-canvas: #000000;
-  --surface-onyx-surface: #0d0e12;
-  --surface-obsidian-plate: #15181;
-}
-```
-
-### Tailwind v4
-
-```css
-@theme {
-  /* Colors */
-  --color-void-canvas: #000000;
-  --color-onyx-surface: #0d0e12;
-  --color-obsidian-plate: #15181e;
-  --color-ash-text: #656a76;
-  --color-steel-secondary: #3b3d45;
-  --color-graphite-border: #b2b6bd;
-  --color-fog-divider: #d5d7db;
-  --color-bone: #e0e2e5;
-  --color-chalk: #efeff1;
-  --color-pure-white: #ffffff;
-  --color-brand-cobalt: #2264d6;
-  --color-signal-blue: #2b89ff;
-  --color-hyperlink-violet: #1060ff;
-  --color-plum-glass: #42225b;
-  --color-amethyst-edge: #b457ff;
-  --color-violet-dawn: #6c81ff;
-  --color-iris-glow: #c08dff;
-
-  /* Typography */
-  --font-system-ui: 'system-ui', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-hashicorp-sans: 'Hashicorp Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-arial: 'Arial', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
-  /* Typography — Scale */
-  --text-caption: 13px;
-  --leading-caption: 1.5;
-  --tracking-caption: 0.1px;
-  --text-body: 16px;
-  --leading-body: 1.69;
-  --text-subheading: 19px;
-  --leading-subheading: 1.35;
-  --tracking-subheading: -0.01px;
-  --text-heading-sm: 26px;
-  --leading-heading-sm: 1.21;
-  --tracking-heading-sm: -0.01px;
-  --text-heading: 34px;
-  --leading-heading: 1.19;
-  --tracking-heading: -0.01px;
-  --text-heading-lg: 42px;
-  --leading-heading-lg: 1.18;
-  --tracking-heading-lg: -0.01px;
-  --text-display: 82px;
-  --leading-display: 1.17;
-  --tracking-display: -0.01px;
-
-  /* Spacing */
-  --spacing-4: 4px;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
-  --spacing-16: 16px;
-  --spacing-20: 20px;
-  --spacing-24: 24px;
-  --spacing-32: 32px;
-  --spacing-40: 40px;
-  --spacing-48: 48px;
-  --spacing-64: 64px;
-  --spacing-88: 88px;
-  --spacing-96: 96px;
-  --spacing-128: 128px;
-
-  /* Border Radius */
-  --radius-md: 4px;
-  --radius-lg: 8px;
-
-  /* Shadows */
-  --shadow-subtle: rgba(97, 104, 117, 0.05) 0px 1px 1px 0px, rgba(97, 104, 117, 0.05) 0px 2px 2px 0px;
-  --shadow-subtle-2: rgba(101, 106, 118, 0.05) 0px 1px 1px 0px, rgba(101, 106, 118, 0.05) 0px 2px 2px 0px;
-  --shadow-subtle-3: rgba(97, 104, 117, 0.1) 0px 1px 2px 1px inset;
-}
-```
+- **Persona** — Identity-verification product framing with deep blue system surfaces, evidence-driven flows, and compact data UI.
+- **Alloy** — Fintech risk vocabulary expressed through dark product demonstrations, operational labels, and structured information panels.
+- **Sift** — Fraud-platform visual language that combines dark analytical fields with bright technical accents and decision-oriented interface visuals.
+- **Stripe** — Editorial serif-led statements paired with dense product diagrams, wide white-space intervals, and a sharply structured navigation bar.

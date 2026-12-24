@@ -152,7 +152,7 @@ class ProjectIndexFilterTest extends TestCase
             ->assertSessionHasErrors('status');
     }
 
-    public function test_it_shows_real_project_summary_for_the_active_filters(): void
+    public function test_it_shows_real_project_summary_not_limited_by_active_filters(): void
     {
         Project::create([
             'nama_project' => 'Project Berjalan',
@@ -182,11 +182,15 @@ class ProjectIndexFilterTest extends TestCase
         $this->get('/?status=in_progress')
             ->assertOk()
             ->assertViewHas('summary', [
-                'total' => 1,
+                'total' => 3,
                 'in_progress' => 1,
-                'completed' => 0,
-                'pending' => 0,
-            ]);
+                'completed' => 1,
+                'pending' => 1,
+            ])
+            ->assertSee('TOTAL PROJECT')
+            ->assertSee('PROJECT SELESAI')
+            ->assertSee('ON PROGRESS')
+            ->assertSee('BELUM DIMULAI');
     }
 
     public function test_it_deletes_a_project(): void
@@ -202,5 +206,37 @@ class ProjectIndexFilterTest extends TestCase
             ->assertSessionHas('success', 'Project berhasil dihapus.');
 
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
+    }
+
+    public function test_it_exports_filtered_projects_to_excel(): void
+    {
+        Project::create([
+            'nama_project' => 'Project Berjalan',
+            'nama_tim_awal' => 'Tim Alpha',
+            'status' => 'On progres',
+        ]);
+        Project::create([
+            'nama_project' => 'Project Selesai',
+            'nama_tim_awal' => 'Tim Beta',
+            'status' => 'Selesai',
+        ]);
+
+        $this->get(route('projects.export.excel', ['status' => 'completed']))
+            ->assertOk()
+            ->assertHeader('content-disposition', 'attachment; filename=Project_Monitoring_'.now()->format('Y-m-d').'.xlsx');
+    }
+
+    public function test_it_exports_filtered_projects_to_pdf(): void
+    {
+        Project::create([
+            'nama_project' => 'Project Berjalan',
+            'nama_tim_awal' => 'Tim Alpha',
+            'status' => 'On progres',
+        ]);
+
+        $this->get(route('projects.export.pdf', ['status' => 'in_progress']))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf')
+            ->assertHeader('content-disposition', 'attachment; filename=Project_Monitoring_'.now()->format('Y-m-d').'.pdf');
     }
 }
