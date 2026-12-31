@@ -539,8 +539,18 @@ summary:focus-visible {
     flex: 1 1 0;
     min-width: 0;
     min-height: 32px;
-    padding: 0 4px;
+    padding: 0 2px;
+    gap: 2px;
+    font-size: 7px;
+}
+.project-link-actions .btn-gdrive i {
+    flex-shrink: 0;
     font-size: 8px;
+}
+.project-link-actions .btn-gdrive span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .project-link-actions .link-button-disabled {
     cursor: not-allowed;
