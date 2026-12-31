@@ -416,39 +416,35 @@ class ProjectController extends Controller
     {
         $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text);
 
-        return $ascii !== false ? $ascii : preg_replace('/[^A-Za-z0-9 .,:;!?@#%&()_+\\-\\/]/', '', $text);
+        $ascii = $ascii !== false ? $ascii : $text;
+
+        return strtoupper(preg_replace('/[^A-Za-z0-9 ]/', ' ', $ascii));
     }
 
     private function nativePdfPage(array $rows, array $headers, array $columnWidths, array $summary, $exportedAt, int $pageNumber, int $pageCount, float $pageWidth, float $pageHeight, float $margin, float $tableTop): array
     {
         $commands = [];
         $annotations = [];
-        $commands[] = '0.035 0.137 0.310 rg';
-        $commands[] = '0 0 0 rg';
-        $commands[] = 'BT /F2 16 Tf '.$margin.' '.($pageHeight - 42).' Tm (PROJECT MONITORING) Tj ET';
-        $commands[] = 'BT /F1 8 Tf '.$margin.' '.($pageHeight - 58).' Tm (CONTROL CENTER) Tj ET';
-        $commands[] = 'BT /F2 12 Tf '.$margin.' '.($pageHeight - 78).' Tm (Daftar Project) Tj ET';
+        $commands[] = 'BT /F3 16 Tf '.$margin.' '.($pageHeight - 42).' Tm (PROJECT MONITORING) Tj ET';
+        $commands[] = 'BT /F3 8 Tf '.$margin.' '.($pageHeight - 58).' Tm (CONTROL CENTER) Tj ET';
+        $commands[] = 'BT /F3 12 Tf '.$margin.' '.($pageHeight - 78).' Tm (DAFTAR PROJECT) Tj ET';
         $dateText = 'Tanggal export: '.$exportedAt->format('d-m-Y H:i');
-        $commands[] = 'BT /F1 8 Tf '.($pageWidth - $margin - 120).' '.($pageHeight - 78).' Tm ('.$this->pdfEscape($dateText).') Tj ET';
+        $commands[] = 'BT /F3 8 Tf '.($pageWidth - $margin - 120).' '.($pageHeight - 78).' Tm ('.$this->pdfEscape($dateText).') Tj ET';
 
         $summaryLabels = ['TOTAL PROJECT', 'PROJECT SELESAI', 'ON PROGRESS', 'BELUM DIMULAI'];
         $summaryValues = [$summary['total'], $summary['completed'], $summary['in_progress'], $summary['pending']];
         $summaryWidth = ($pageWidth - $margin * 2) / 4;
         foreach ($summaryLabels as $index => $label) {
             $x = $margin + $summaryWidth * $index;
-            $commands[] = '0.94 0.96 0.98 rg '.$x.' '.($pageHeight - 116).' '.$summaryWidth.' 28 re f';
-            $commands[] = '0.035 0.137 0.310 rg';
-            $commands[] = 'BT /F1 7 Tf '.($x + 5).' '.($pageHeight - 103).' Tm ('.$this->pdfEscape($label).') Tj ET';
-            $commands[] = 'BT /F2 12 Tf '.($x + 5).' '.($pageHeight - 111).' Tm ('.$summaryValues[$index].') Tj ET';
+            $commands[] = 'BT /F3 7 Tf '.($x + 5).' '.($pageHeight - 103).' Tm ('.$this->pdfEscape($label).') Tj ET';
+            $commands[] = 'BT /F3 12 Tf '.($x + 5).' '.($pageHeight - 111).' Tm ('.$summaryValues[$index].') Tj ET';
         }
 
         $x = $margin;
         $y = $tableTop;
         foreach ($headers as $index => $header) {
             $width = $columnWidths[$index];
-            $commands[] = '0.035 0.137 0.310 rg '.$x.' '.($pageHeight - $y - 18).' '.$width.' 18 re f';
-            $commands[] = '0.75 0.78 0.82 RG 0.35 w '.$x.' '.($pageHeight - $y - 18).' '.$width.' 18 re S';
-            $commands[] = 'BT /F2 6.5 Tf '.($x + 3).' '.($pageHeight - $y - 12).' Tm ('.$this->pdfEscape($header).') Tj ET';
+            $commands[] = 'BT /F3 6.5 Tf '.($x + 3).' '.($pageHeight - $y - 12).' Tm ('.$this->pdfEscape($header).') Tj ET';
             $x += $width;
         }
         $y += 18;
@@ -456,25 +452,13 @@ class ProjectController extends Controller
         foreach ($rows as $rowIndex => $rowData) {
             [$row, $rowHeight, $driveLink] = $rowData;
             $x = $margin;
-            $fill = $rowIndex % 2 === 0 ? '0.98 0.98 0.98 rg' : '1 1 1 rg';
-            foreach ($columnWidths as $width) {
-                $commands[] = $fill.' '.$x.' '.($pageHeight - $y - $rowHeight).' '.$width.' '.$rowHeight.' re f';
-                $commands[] = '0.78 0.81 0.85 RG 0.25 w '.$x.' '.($pageHeight - $y - $rowHeight).' '.$width.' '.$rowHeight.' re S';
-                $x += $width;
-            }
             $x = $margin;
             foreach ($row as $index => $value) {
                 $width = $columnWidths[$index];
                 $lines = $this->pdfWrapText((string) $value, max(1, (int) floor($width / 4.2)));
                 foreach ($lines as $lineIndex => $line) {
                     $textY = $pageHeight - $y - 10 - $lineIndex * 8.5;
-                    $textColor = '0 0 0 rg';
-                    if ($index === 6 && strtolower(trim($line)) === 'selesai') {
-                        $textColor = '0.05 0.45 0.24 rg';
-                    } elseif ($index === 6 && str_starts_with(strtolower(trim($line)), 'on progres')) {
-                        $textColor = '0.08 0.35 0.65 rg';
-                    }
-                    $commands[] = $textColor.' BT /F1 7 Tf '.($x + 3).' '.$textY.' Tm ('.$this->pdfEscape($line).') Tj ET';
+                    $commands[] = 'BT /F3 7 Tf '.($x + 3).' '.$textY.' Tm ('.$this->pdfEscape($line).') Tj ET';
                 }
                 if ($index === 8 && $driveLink) {
                     $annotations[] = [$x + 3, $pageHeight - $y - $rowHeight + 2, $x + $width - 3, $pageHeight - $y - 2, $driveLink];
@@ -484,7 +468,7 @@ class ProjectController extends Controller
             $y += $rowHeight;
         }
 
-        $commands[] = 'BT /F1 7 Tf '.($pageWidth - $margin - 70).' 18 Tm (Halaman '.$pageNumber.' dari '.$pageCount.') Tj ET';
+        $commands[] = 'BT /F3 7 Tf '.($pageWidth - $margin - 70).' 18 Tm (Halaman '.$pageNumber.' dari '.$pageCount.') Tj ET';
 
         return [
             'content' => implode("\n", $commands),
@@ -499,14 +483,18 @@ class ProjectController extends Controller
         $pageIds = [];
         $contentIds = [];
         foreach ($pages as $index => $_page) {
-            $pageIds[] = 5 + $index * 2;
-            $contentIds[] = 6 + $index * 2;
+            $pageIds[] = 43 + $index * 2;
+            $contentIds[] = 44 + $index * 2;
         }
         $objects[2] = '<< /Type /Pages /Kids ['.implode(' ', array_map(fn ($id) => $id.' 0 R', $pageIds)).'] /Count '.count($pages).' >>';
         $objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
         $objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+        $fontObjects = $this->nativePdfVectorFontObjects();
+        foreach ($fontObjects as $id => $object) {
+            $objects[$id] = $object;
+        }
 
-        $annotationId = 5 + count($pages) * 2;
+        $annotationId = 43 + count($pages) * 2;
         $annotationIds = [];
         foreach ($pages as $pageIndex => $page) {
             $pageAnnotationIds = [];
@@ -516,7 +504,7 @@ class ProjectController extends Controller
                 $annotationId++;
             }
             $annots = $pageAnnotationIds ? ' /Annots ['.implode(' ', array_map(fn ($id) => $id.' 0 R', $pageAnnotationIds)).']' : '';
-            $objects[$pageIds[$pageIndex]] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '.$pageWidth.' '.$pageHeight.'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '.$contentIds[$pageIndex].' 0 R'.$annots.' >>';
+            $objects[$pageIds[$pageIndex]] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '.$pageWidth.' '.$pageHeight.'] /Resources << /Font << /F3 5 0 R >> >> /Contents '.$contentIds[$pageIndex].' 0 R'.$annots.' >>';
             $stream = $page['content'];
             $objects[$contentIds[$pageIndex]] = '<< /Length '.strlen($stream).' >>'."\nstream\n".$stream."\nendstream";
         }
@@ -524,7 +512,7 @@ class ProjectController extends Controller
         foreach ($annotationIds as $id => $annotation) {
             [$x1, $y1, $x2, $y2, $url] = $annotation;
             $uri = rawurlencode($url);
-            $objects[$id] = '<< /Type /Annot /Subtype /Link /Rect ['.$x1.' '.$y1.' '.$x2.' '.$y2.'] /Border [0 0 0] /A << /S /URI /URI ('.$this->pdfEscape($uri).') >> >>';
+            $objects[$id] = '<< /Type /Annot /Subtype /Link /Rect ['.$x1.' '.$y1.' '.$x2.' '.$y2.'] /Border [0 0 0] /A << /S /URI /URI ('.$this->pdfEscapeUrl($uri).') >> >>';
         }
 
         ksort($objects);
@@ -547,6 +535,84 @@ class ProjectController extends Controller
     private function pdfEscape(string $text): string
     {
         return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $this->pdfAscii($text));
+    }
+
+    private function pdfEscapeUrl(string $url): string
+    {
+        return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $url);
+    }
+
+    private function nativePdfVectorFontObjects(): array
+    {
+        $patterns = [
+            ' ' => ['000', '000', '000', '000', '000'],
+            '0' => ['111', '101', '101', '101', '111'],
+            '1' => ['010', '110', '010', '010', '111'],
+            '2' => ['111', '001', '111', '100', '111'],
+            '3' => ['111', '001', '111', '001', '111'],
+            '4' => ['101', '101', '111', '001', '001'],
+            '5' => ['111', '100', '111', '001', '111'],
+            '6' => ['111', '100', '111', '101', '111'],
+            '7' => ['111', '001', '010', '010', '010'],
+            '8' => ['111', '101', '111', '101', '111'],
+            '9' => ['111', '101', '111', '001', '111'],
+            'A' => ['010', '101', '111', '101', '101'],
+            'B' => ['110', '101', '110', '101', '110'],
+            'C' => ['111', '100', '100', '100', '111'],
+            'D' => ['110', '101', '101', '101', '110'],
+            'E' => ['111', '100', '111', '100', '111'],
+            'F' => ['111', '100', '111', '100', '100'],
+            'G' => ['111', '100', '101', '101', '111'],
+            'H' => ['101', '101', '111', '101', '101'],
+            'I' => ['111', '010', '010', '010', '111'],
+            'J' => ['001', '001', '001', '101', '111'],
+            'K' => ['101', '101', '110', '101', '101'],
+            'L' => ['100', '100', '100', '100', '111'],
+            'M' => ['101', '111', '111', '101', '101'],
+            'N' => ['110', '101', '101', '101', '101'],
+            'O' => ['111', '101', '101', '101', '111'],
+            'P' => ['110', '101', '110', '100', '100'],
+            'Q' => ['111', '101', '101', '111', '001'],
+            'R' => ['110', '101', '110', '101', '101'],
+            'S' => ['111', '100', '111', '001', '111'],
+            'T' => ['111', '010', '010', '010', '010'],
+            'U' => ['101', '101', '101', '101', '111'],
+            'V' => ['101', '101', '101', '101', '010'],
+            'W' => ['101', '101', '111', '111', '101'],
+            'X' => ['101', '101', '010', '101', '101'],
+            'Y' => ['101', '101', '010', '010', '010'],
+            'Z' => ['111', '001', '010', '100', '111'],
+        ];
+        $charProcs = [];
+        $differences = ['32 /space'];
+        $objectId = 6;
+        $charProcMap = [];
+
+        foreach ($patterns as $character => $rows) {
+            $name = $character === ' ' ? 'space' : ($character >= '0' && $character <= '9' ? 'digit_'.$character : 'letter_'.$character);
+            $charProcMap[$character] = $name;
+            $charProcs[$name] = $objectId.' 0 R';
+            $objectId++;
+        }
+
+        $objects = [];
+        $objects[5] = '<< /Type /Font /Subtype /Type3 /FontBBox [0 0 3 5] /FontMatrix [0.2 0 0 0.2 0 0] /CharProcs << '.implode(' ', array_map(fn ($name, $id) => '/'.$name.' '.$id, array_keys($charProcs), array_values($charProcs))).' >> /Encoding << /Type /Encoding /Differences [32 /space 48 /digit_0 49 /digit_1 50 /digit_2 51 /digit_3 52 /digit_4 53 /digit_5 54 /digit_6 55 /digit_7 56 /digit_8 57 /digit_9 65 /letter_A 66 /letter_B 67 /letter_C 68 /letter_D 69 /letter_E 70 /letter_F 71 /letter_G 72 /letter_H 73 /letter_I 74 /letter_J 75 /letter_K 76 /letter_L 77 /letter_M 78 /letter_N 79 /letter_O 80 /letter_P 81 /letter_Q 82 /letter_R 83 /letter_S 84 /letter_T 85 /letter_U 86 /letter_V 87 /letter_W 88 /letter_X 89 /letter_Y 90 /letter_Z] >> /FirstChar 32 /LastChar 90 /Widths ['.implode(' ', array_fill(0, 59, '3')).'] >>';
+
+        $objectId = 6;
+        foreach ($patterns as $character => $rows) {
+            $stream = '';
+            foreach ($rows as $row => $bits) {
+                foreach (str_split($bits) as $column => $bit) {
+                    if ($bit === '1') {
+                        $stream .= $column.' '.(4 - $row).' 1 1 re f'."\n";
+                    }
+                }
+            }
+            $objects[$objectId] = '<< /Length '.strlen($stream).' >>'."\nstream\n".$stream.'endstream';
+            $objectId++;
+        }
+
+        return $objects;
     }
 
     private function xlsxContentTypesXml(): string

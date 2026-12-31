@@ -319,7 +319,7 @@ class ProjectIndexFilterTest extends TestCase
         $this->assertStringStartsWith('%PDF-1.4', $pdf);
         $this->assertStringContainsString('%%EOF', $pdf);
         $this->assertStringContainsString('/Subtype /Link', $pdf);
-        $this->assertStringContainsString('Fallback PDF Project', $pdf);
+        $this->assertStringContainsString('FALLBACK PDF PROJECT', $pdf);
     }
 
     public function test_it_exports_filtered_projects_to_pdf(): void
