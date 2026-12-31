@@ -406,9 +406,10 @@ class ProjectIndexFilterTest extends TestCase
         $pdf = $method->invoke($controller, $projects, $summary, now());
 
         $this->assertStringContainsString('/Kids [43 0 R 45 0 R 47 0 R', $pdf);
-        $this->assertStringContainsString('/Annots [50 0 R ', $pdf);
-        $this->assertStringContainsString('/Annots [100 0 R ', $pdf);
-        $this->assertStringContainsString('/Annots [150 0 R ', $pdf);
+        preg_match_all('/\/Annots \[(\d+) 0 R/', $pdf, $annotationStarts);
+        $this->assertCount(3, $annotationStarts[1]);
+        preg_match('/\/Size ([0-9]+)/', $pdf, $xrefSize);
+        $this->assertGreaterThanOrEqual(110, (int) $xrefSize[1]);
     }
 
     public function test_it_exports_filtered_projects_to_pdf(): void

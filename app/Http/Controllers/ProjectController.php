@@ -551,6 +551,7 @@ class ProjectController extends Controller
         }
 
         ksort($objects);
+        $maxObjectId = max(array_keys($objects));
         $pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
         $offsets = [0];
         foreach ($objects as $id => $object) {
@@ -558,11 +559,15 @@ class ProjectController extends Controller
             $pdf .= $id." 0 obj\n".$object."\nendobj\n";
         }
         $xrefOffset = strlen($pdf);
-        $pdf .= "xref\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
-        for ($id = 1; $id <= count($objects); $id++) {
-            $pdf .= sprintf("%010d 00000 n \n", $offsets[$id] ?? 0);
+        $pdf .= "xref\n0 ".($maxObjectId + 1)."\n0000000000 65535 f \n";
+        for ($id = 1; $id <= $maxObjectId; $id++) {
+            if (isset($offsets[$id])) {
+                $pdf .= sprintf("%010d 00000 n \n", $offsets[$id]);
+            } else {
+                $pdf .= "0000000000 00000 f \n";
+            }
         }
-        $pdf .= "trailer\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n".$xrefOffset."\n%%EOF";
+        $pdf .= "trailer\n<< /Size ".($maxObjectId + 1)." /Root 1 0 R >>\nstartxref\n".$xrefOffset."\n%%EOF";
 
         return $pdf;
     }
