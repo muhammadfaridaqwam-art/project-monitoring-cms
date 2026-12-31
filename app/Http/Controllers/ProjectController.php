@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use Dompdf\Dompdf;
-use Dompdf\Options;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -288,9 +287,7 @@ class ProjectController extends Controller
             return $pdf->download($filename);
         }
 
-        $options = new Options;
-        $options->set('isRemoteEnabled', true);
-        $pdf = new Dompdf($options);
+        $pdf = new Dompdf;
         $pdf->loadHtml(view('exports.projects-pdf', $viewData)->render());
         $pdf->setPaper('A4', 'landscape');
         $pdf->render();
@@ -400,19 +397,35 @@ class ProjectController extends Controller
     private function xlsxStylesXml(): string
     {
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs></styleSheet>';
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF09234F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF5F7FA"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD9DEE8"/></left><right style="thin"><color rgb="FFD9DEE8"/></right><top style="thin"><color rgb="FFD9DEE8"/></top><bottom style="thin"><color rgb="FFD9DEE8"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="8">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
+</cellXfs>
+</styleSheet>';
     }
 
     private function xlsxWorksheetXml(Collection $projects, $exportedAt): string
     {
         $rows = [];
         $headers = ['NO', 'NAMA PROJECT', 'TIM AWAL', 'KONTAK AWAL', 'TIM LANJUTAN', 'KONTAK LANJUTAN', 'STATUS', 'DETAIL STATUS', 'GOOGLE DRIVE'];
-        $rows[] = $this->xlsxRowXml(1, ['PROJECT MONITORING']);
-        $rows[] = $this->xlsxRowXml(2, ['Tanggal export: '.$exportedAt->format('d-m-Y H:i')]);
-        $rows[] = $this->xlsxRowXml(4, $headers);
+        $rows[] = $this->xlsxRowXml(1, ['PROJECT MONITORING'], 1);
+        $rows[] = $this->xlsxRowXml(2, ['Tanggal export: '.$exportedAt->format('d-m-Y H:i')], 2);
+        $rows[] = $this->xlsxRowXml(4, $headers, 3);
 
         foreach ($projects->values() as $index => $project) {
-            $rows[] = $this->xlsxRowXml($index + 5, [
+            $style = $index % 2 === 0 ? 4 : 5;
+            $rowValues = [
                 $index + 1,
                 $project->nama_project,
                 $project->nama_tim_awal,
@@ -422,7 +435,18 @@ class ProjectController extends Controller
                 $project->status,
                 $project->status_detail ?: '-',
                 $project->gdrive_link ?: '-',
-            ]);
+            ];
+            $cells = [];
+            foreach (array_values($rowValues) as $columnIndex => $value) {
+                $cellStyle = $style;
+                if ($columnIndex === 0) {
+                    $cellStyle = 6;
+                } elseif ($columnIndex === 8) {
+                    $cellStyle = 7;
+                }
+                $cells[] = $this->xlsxCellXml($columnIndex, $index + 5, $value, $cellStyle);
+            }
+            $rows[] = '<row r="'.($index + 5).'">'.implode('', $cells).'</row>';
         }
 
         $hyperlinks = [];
@@ -433,18 +457,24 @@ class ProjectController extends Controller
         }
 
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="9" width="18" customWidth="1"/></cols><sheetData>'.implode('', $rows).'</sheetData><autoFilter ref="A4:I'.($projects->count() + 4).'"/><hyperlinks>'.implode('', $hyperlinks).'</hyperlinks></worksheet>';
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="28" customWidth="1"/><col min="3" max="3" width="20" customWidth="1"/><col min="4" max="4" width="18" customWidth="1"/><col min="5" max="5" width="20" customWidth="1"/><col min="6" max="6" width="18" customWidth="1"/><col min="7" max="7" width="14" customWidth="1"/><col min="8" max="8" width="38" customWidth="1"/><col min="9" max="9" width="32" customWidth="1"/></cols><sheetData>'.implode('', $rows).'</sheetData><mergeCells count="2"><mergeCell ref="A1:I1"/><mergeCell ref="A2:I2"/></mergeCells><autoFilter ref="A4:I'.($projects->count() + 4).'"/><hyperlinks>'.implode('', $hyperlinks).'</hyperlinks></worksheet>';
     }
 
-    private function xlsxRowXml(int $rowNumber, array $values): string
+    private function xlsxRowXml(int $rowNumber, array $values, int $style): string
     {
         $cells = [];
         foreach (array_values($values) as $index => $value) {
-            $column = chr(65 + $index);
-            $cells[] = '<c r="'.$column.$rowNumber.'" t="inlineStr"><is><t>'.htmlspecialchars((string) $value, ENT_XML1 | ENT_QUOTES, 'UTF-8').'</t></is></c>';
+            $cells[] = $this->xlsxCellXml($index, $rowNumber, $value, $style);
         }
 
         return '<row r="'.$rowNumber.'">'.implode('', $cells).'</row>';
+    }
+
+    private function xlsxCellXml(int $columnIndex, int $rowNumber, $value, int $style): string
+    {
+        $column = chr(65 + $columnIndex);
+
+        return '<c r="'.$column.$rowNumber.'" s="'.$style.'" t="inlineStr"><is><t>'.htmlspecialchars((string) $value, ENT_XML1 | ENT_QUOTES, 'UTF-8').'</t></is></c>';
     }
 
     private function xlsxWorksheetRelationshipsXml(Collection $projects): string

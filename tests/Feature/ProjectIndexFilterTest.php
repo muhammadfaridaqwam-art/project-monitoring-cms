@@ -330,6 +330,6 @@ class ProjectIndexFilterTest extends TestCase
         ])->render();
 
         $this->assertStringContainsString('href="https://drive.google.com/drive/folders/project-berjalan"', $html);
-        $this->assertStringContainsString('Buka Google Drive', $html);
+        $this->assertStringContainsString('Google Drive', $html);
     }
 }

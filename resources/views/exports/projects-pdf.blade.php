@@ -17,6 +17,7 @@
         .summary .label { display: block; color: #595959; font-size: 7px; text-transform: uppercase; }
         .summary .value { display: block; margin-top: 2px; color: #09234f; font-size: 14px; font-weight: bold; }
         table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        table.data thead { display: table-header-group; }
         table.data th { border: 1px solid #09234f; background: #09234f; color: #ffffff; padding: 5px 3px; text-align: center; text-transform: uppercase; }
         table.data td { border: 1px solid #e5e5e5; padding: 4px 3px; line-height: 1.25; overflow-wrap: anywhere; vertical-align: top; }
         table.data tr:nth-child(even) td { background: #fafbfa; }
@@ -30,6 +31,9 @@
         .detail { width: 17%; }
         .drive { width: 14%; }
         .drive a { color: #09234f; text-decoration: underline; overflow-wrap: anywhere; }
+        .drive a:hover { color: #09234f; }
+        .status, .detail { overflow-wrap: anywhere; }
+        .data tr { page-break-inside: avoid; }
         .page-number { position: fixed; right: 0; bottom: -16px; color: #595959; }
     </style>
 </head>
@@ -79,7 +83,7 @@
                     <td class="detail">{{ $project->status_detail ?: '-' }}</td>
                     <td class="drive">
                         @if($project->gdrive_link)
-                            <a href="{{ $project->gdrive_link }}" target="_blank" rel="noopener noreferrer">Buka Google Drive</a>
+                            <a href="{{ $project->gdrive_link }}" target="_blank" rel="noopener noreferrer">Google Drive</a>
                         @else
                             -
                         @endif
