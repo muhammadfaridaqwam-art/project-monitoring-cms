@@ -10,6 +10,7 @@
         "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
+        "mpdf/mpdf": "8.4",
         "phpoffice/phpspreadsheet": "^5.13"
     },
     "require-dev": {

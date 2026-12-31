@@ -6,6 +6,7 @@ use App\Http\Controllers\ProjectController;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mpdf\Mpdf;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use ReflectionMethod;
 use Tests\TestCase;
@@ -322,6 +323,71 @@ class ProjectIndexFilterTest extends TestCase
         $this->assertStringContainsString('FALLBACK PDF PROJECT', $pdf);
     }
 
+    public function test_mpdf_renders_project_data_and_drive_link(): void
+    {
+        $tempDir = storage_path('app/mpdf');
+        if (! is_dir($tempDir)) {
+            mkdir($tempDir, 0775, true);
+        }
+        $pdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4-L',
+            'tempDir' => $tempDir,
+        ]);
+        $pdf->WriteHTML(view('exports.projects-pdf', [
+            'projects' => collect([
+                new Project([
+                    'nama_project' => 'mPDF Project',
+                    'nama_tim_awal' => 'Tim Alpha',
+                    'status' => 'Selesai',
+                    'status_detail' => 'Siap dikembangkan',
+                    'gdrive_link' => 'https://drive.google.com/drive/folders/mpdf-project',
+                ]),
+            ]),
+            'summary' => [
+                'total' => 1,
+                'completed' => 1,
+                'in_progress' => 0,
+                'pending' => 0,
+            ],
+            'exportedAt' => now(),
+        ])->render());
+        $bytes = $pdf->Output('', 'S');
+
+        $this->assertStringStartsWith('%PDF-', $bytes);
+        $this->assertGreaterThan(1000, strlen($bytes));
+        $this->assertStringContainsString('/URI', $bytes);
+    }
+
+    public function test_native_pdf_fallback_uses_distinct_object_ids_for_multiple_pages(): void
+    {
+        $projects = collect();
+        foreach (range(1, 60) as $number) {
+            $projects->push(new Project([
+                'nama_project' => 'PDF Project '.$number,
+                'nama_tim_awal' => 'Tim Alpha',
+                'status' => 'Selesai',
+                'gdrive_link' => 'https://drive.google.com/drive/folders/project-'.$number,
+            ]));
+        }
+
+        $controller = app(ProjectController::class);
+        $method = new ReflectionMethod($controller, 'nativePdf');
+        $method->setAccessible(true);
+        $summary = [
+            'total' => 60,
+            'completed' => 60,
+            'in_progress' => 0,
+            'pending' => 0,
+        ];
+        $pdf = $method->invoke($controller, $projects, $summary, now());
+
+        $this->assertStringContainsString('/Kids [43 0 R 45 0 R 47 0 R', $pdf);
+        $this->assertStringContainsString('/Annots [50 0 R ', $pdf);
+        $this->assertStringContainsString('/Annots [75 0 R ', $pdf);
+        $this->assertStringContainsString('/Annots [100 0 R ', $pdf);
+    }
+
     public function test_it_exports_filtered_projects_to_pdf(): void
     {
         Project::create([
@@ -334,7 +400,7 @@ class ProjectIndexFilterTest extends TestCase
         $this->get(route('projects.export.pdf', ['status' => 'in_progress']))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf')
-            ->assertHeader('content-disposition', 'attachment; filename=Project_Monitoring_'.now()->format('Y-m-d').'.pdf');
+            ->assertHeader('content-disposition', 'attachment; filename="Project_Monitoring_'.now()->format('Y-m-d').'.pdf"');
 
         $html = view('exports.projects-pdf', [
             'projects' => collect([

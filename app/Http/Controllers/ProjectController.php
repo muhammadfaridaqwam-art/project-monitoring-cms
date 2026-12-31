@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
+use Mpdf\Mpdf;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -280,6 +281,27 @@ class ProjectController extends Controller
         ];
         $filename = 'Project_Monitoring_'.$exportedAt->format('Y-m-d').'.pdf';
 
+        if (class_exists(Mpdf::class)) {
+            $tempDir = storage_path('app/mpdf');
+            if (! is_dir($tempDir)) {
+                mkdir($tempDir, 0775, true);
+            }
+            $pdf = new Mpdf([
+                'mode' => 'utf-8',
+                'format' => 'A4-L',
+                'tempDir' => $tempDir,
+            ]);
+            $pdf->SetTitle('Project Monitoring - Daftar Project');
+            $pdf->SetAuthor('Project Monitoring');
+            $pdf->WriteHTML(view('exports.projects-pdf', $viewData)->render());
+            $pdfBytes = $pdf->Output('', 'S');
+
+            return response($pdfBytes, 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            ]);
+        }
+
         if (app()->bound('dompdf.wrapper')) {
             $pdf = app('dompdf.wrapper')->loadView('exports.projects-pdf', $viewData);
             $pdf->setPaper('a4', 'landscape');
@@ -494,7 +516,7 @@ class ProjectController extends Controller
             $objects[$id] = $object;
         }
 
-        $annotationId = 43 + count($pages) * 2;
+        $annotationId = 44 + count($pages) * 2;
         $annotationIds = [];
         foreach ($pages as $pageIndex => $page) {
             $pageAnnotationIds = [];
