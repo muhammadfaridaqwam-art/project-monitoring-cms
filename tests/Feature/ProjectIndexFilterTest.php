@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use Tests\TestCase;
 
 class ProjectIndexFilterTest extends TestCase
@@ -109,6 +110,7 @@ class ProjectIndexFilterTest extends TestCase
             'nama_tim_awal' => 'Tim Alpha',
             'status' => 'Selesai',
             'status_detail' => 'Menunggu implementasi lanjutan',
+            'gdrive_link' => 'https://drive.google.com/drive/folders/project-baru',
         ])->assertRedirect(route('projects.index'));
 
         $project = Project::where('nama_project', 'Project Baru')->firstOrFail();
@@ -117,6 +119,7 @@ class ProjectIndexFilterTest extends TestCase
             'nama_project' => 'Project Baru',
             'status' => 'Selesai',
             'status_detail' => 'Menunggu implementasi lanjutan',
+            'gdrive_link' => 'https://drive.google.com/drive/folders/project-baru',
         ]);
 
         $this->get(route('projects.edit', $project))
@@ -128,6 +131,7 @@ class ProjectIndexFilterTest extends TestCase
             'nama_tim_awal' => 'Tim Alpha',
             'status' => 'Selesai',
             'status_detail' => 'Siap dikembangkan',
+            'gdrive_link' => 'https://drive.google.com/drive/folders/project-baru',
         ])->assertRedirect(route('projects.index', [
             'search' => 'Project',
             'status' => 'completed',
@@ -138,6 +142,7 @@ class ProjectIndexFilterTest extends TestCase
         $this->assertDatabaseHas('projects', [
             'id' => $project->id,
             'status_detail' => 'Siap dikembangkan',
+            'gdrive_link' => 'https://drive.google.com/drive/folders/project-baru',
         ]);
         $this->get('/')
             ->assertOk()
@@ -244,11 +249,24 @@ class ProjectIndexFilterTest extends TestCase
             'nama_project' => 'Project Selesai',
             'nama_tim_awal' => 'Tim Beta',
             'status' => 'Selesai',
+            'gdrive_link' => 'https://drive.google.com/drive/folders/project-selesai',
         ]);
 
-        $this->get(route('projects.export.excel', ['status' => 'completed']))
+        $response = $this->get(route('projects.export.excel', ['status' => 'completed']))
             ->assertOk()
             ->assertHeader('content-disposition', 'attachment; filename=Project_Monitoring_'.now()->format('Y-m-d').'.xlsx');
+
+        $tempFile = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($tempFile, $response->streamedContent());
+        $spreadsheet = (new Xlsx)->load($tempFile);
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $this->assertSame('GOOGLE DRIVE', $sheet->getCell('I4')->getValue());
+        $this->assertSame('https://drive.google.com/drive/folders/project-selesai', $sheet->getCell('I5')->getValue());
+        $this->assertSame('https://drive.google.com/drive/folders/project-selesai', $sheet->getCell('I5')->getHyperlink()->getUrl());
+
+        $spreadsheet->disconnectWorksheets();
+        unlink($tempFile);
     }
 
     public function test_it_exports_filtered_projects_to_pdf(): void
@@ -257,11 +275,28 @@ class ProjectIndexFilterTest extends TestCase
             'nama_project' => 'Project Berjalan',
             'nama_tim_awal' => 'Tim Alpha',
             'status' => 'On progres',
+            'gdrive_link' => 'https://drive.google.com/drive/folders/project-berjalan',
         ]);
 
         $this->get(route('projects.export.pdf', ['status' => 'in_progress']))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf')
             ->assertHeader('content-disposition', 'attachment; filename=Project_Monitoring_'.now()->format('Y-m-d').'.pdf');
+
+        $html = view('exports.projects-pdf', [
+            'projects' => collect([
+                Project::where('nama_project', 'Project Berjalan')->firstOrFail(),
+            ]),
+            'summary' => [
+                'total' => 1,
+                'completed' => 0,
+                'in_progress' => 1,
+                'pending' => 0,
+            ],
+            'exportedAt' => now(),
+        ])->render();
+
+        $this->assertStringContainsString('href="https://drive.google.com/drive/folders/project-berjalan"', $html);
+        $this->assertStringContainsString('Buka Google Drive', $html);
     }
 }

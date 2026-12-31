@@ -400,9 +400,99 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        if (!window.bootstrap) {
+            const modalInstances = new WeakMap();
+            const fallbackModal = {
+                getOrCreateInstance(element) {
+                    if (!element) {
+                        return null;
+                    }
+                    if (!modalInstances.has(element)) {
+                        modalInstances.set(element, {
+                            show() {
+                                if (element.classList.contains('show')) {
+                                    return;
+                                }
+                                element.style.display = 'block';
+                                element.classList.add('show');
+                                element.removeAttribute('aria-hidden');
+                                element.setAttribute('aria-modal', 'true');
+                                document.body.classList.add('modal-open');
+                                const backdrop = document.createElement('div');
+                                backdrop.className = 'modal-backdrop';
+                                document.body.appendChild(backdrop);
+                                element.querySelector('button, input, select, textarea, a[href]')?.focus();
+                            },
+                            hide() {
+                                element.style.display = '';
+                                element.classList.remove('show');
+                                element.setAttribute('aria-hidden', 'true');
+                                element.removeAttribute('aria-modal');
+                                document.body.classList.remove('modal-open');
+                                document.querySelector('.modal-backdrop')?.remove();
+                            },
+                        });
+                    }
+                    return modalInstances.get(element);
+                },
+            };
+            window.bootstrap = { Modal: fallbackModal };
+        }
+    </script>
+    <script>
         let deleteForm = null;
         const deleteModalElement = document.querySelector('#modalHapusProject');
         const deleteModal = deleteModalElement ? bootstrap.Modal.getOrCreateInstance(deleteModalElement) : null;
+        const showModalElement = (modal) => {
+            if (!modal) {
+                return;
+            }
+            modal.style.display = 'block';
+            modal.classList.add('show');
+            modal.removeAttribute('aria-hidden');
+            modal.setAttribute('aria-modal', 'true');
+            document.body.classList.add('modal-open');
+            if (!document.querySelector('.modal-backdrop')) {
+                const backdrop = document.createElement('div');
+                backdrop.className = 'modal-backdrop';
+                document.body.appendChild(backdrop);
+            }
+        };
+
+        document.querySelectorAll('[data-bs-toggle="modal"]').forEach((trigger) => {
+            trigger.addEventListener('click', () => {
+                const target = document.querySelector(trigger.dataset.bsTarget);
+                bootstrap.Modal.getOrCreateInstance(target)?.show();
+            });
+        });
+
+        document.querySelectorAll('[data-bs-dismiss="modal"]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const modal = button.closest('.modal');
+                modal?.classList.remove('show');
+                if (modal) {
+                    modal.style.display = '';
+                    modal.setAttribute('aria-hidden', 'true');
+                    modal.removeAttribute('aria-modal');
+                }
+                document.body.classList.remove('modal-open');
+                document.querySelector('.modal-backdrop')?.remove();
+            });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                document.querySelector('.modal.show')?.dispatchEvent(new Event('hide.bs.modal'));
+                document.querySelectorAll('.modal.show').forEach((modal) => {
+                    modal.classList.remove('show');
+                    modal.style.display = '';
+                    modal.setAttribute('aria-hidden', 'true');
+                    modal.removeAttribute('aria-modal');
+                });
+                document.body.classList.remove('modal-open');
+                document.querySelector('.modal-backdrop')?.remove();
+            }
+        });
 
         document.querySelectorAll('[data-confirm-delete]').forEach((button) => {
             button.addEventListener('click', () => {
@@ -412,7 +502,7 @@
                 if (nameElement) {
                     nameElement.textContent = name;
                 }
-                deleteModal?.show();
+                showModalElement(deleteModalElement);
             });
         });
 

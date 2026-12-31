@@ -21,13 +21,15 @@
         table.data td { border: 1px solid #e5e5e5; padding: 4px 3px; line-height: 1.25; overflow-wrap: anywhere; vertical-align: top; }
         table.data tr:nth-child(even) td { background: #fafbfa; }
         .no { width: 4%; text-align: center; }
-        .name { width: 17%; }
-        .team-a { width: 12%; }
-        .contact-a { width: 12%; }
-        .team-b { width: 12%; }
-        .contact-b { width: 12%; }
-        .status { width: 11%; }
-        .detail { width: 20%; }
+        .name { width: 16%; }
+        .team-a { width: 10%; }
+        .contact-a { width: 10%; }
+        .team-b { width: 10%; }
+        .contact-b { width: 10%; }
+        .status { width: 9%; }
+        .detail { width: 17%; }
+        .drive { width: 14%; }
+        .drive a { color: #09234f; text-decoration: underline; overflow-wrap: anywhere; }
         .page-number { position: fixed; right: 0; bottom: -16px; color: #595959; }
     </style>
 </head>
@@ -61,6 +63,7 @@
                 <th class="contact-b">KONTAK LANJUTAN</th>
                 <th class="status">STATUS</th>
                 <th class="detail">DETAIL STATUS</th>
+                <th class="drive">GOOGLE DRIVE</th>
             </tr>
         </thead>
         <tbody>
@@ -74,6 +77,13 @@
                     <td class="contact-b">{{ $project->kontak_tim_lanjutan ?: '-' }}</td>
                     <td class="status">{{ $project->status }}</td>
                     <td class="detail">{{ $project->status_detail ?: '-' }}</td>
+                    <td class="drive">
+                        @if($project->gdrive_link)
+                            <a href="{{ $project->gdrive_link }}" target="_blank" rel="noopener noreferrer">Buka Google Drive</a>
+                        @else
+                            -
+                        @endif
+                    </td>
                 </tr>
             @endforeach
         </tbody>
