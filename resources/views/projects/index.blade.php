@@ -76,19 +76,11 @@
                             <i class="fa-solid fa-list-check" aria-hidden="true"></i>
                             {{ $projects->count() }} ditampilkan dari {{ $projects->total() }}
                         </span>
-                        <a
-                            href="{{ route('projects.export.excel', request()->only(['search', 'status'])) }}"
-                            class="btn-export btn-export-excel"
-                            data-export-format="Excel"
-                        >
+                        <a href="{{ route('projects.export.excel', request()->only(['search', 'status'])) }}" class="btn-export" data-export-format="Excel">
                             <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
                             Export Excel
                         </a>
-                        <a
-                            href="{{ route('projects.export.pdf', request()->only(['search', 'status'])) }}"
-                            class="btn-export btn-export-pdf"
-                            data-export-format="PDF"
-                        >
+                        <a href="{{ route('projects.export.pdf', request()->only(['search', 'status'])) }}" class="btn-export" data-export-format="PDF">
                             <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
                             Export PDF
                         </a>
@@ -435,12 +427,10 @@
                     event.preventDefault();
                     return;
                 }
-
                 button.classList.add('is-loading');
                 button.setAttribute('aria-busy', 'true');
                 const originalContent = button.innerHTML;
                 button.innerHTML = '<span class="button-spinner" aria-hidden="true"></span> Menyiapkan ' + button.dataset.exportFormat;
-
                 window.setTimeout(() => {
                     button.classList.remove('is-loading');
                     button.removeAttribute('aria-busy');

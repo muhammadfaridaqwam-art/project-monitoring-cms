@@ -15,7 +15,7 @@
     <main class="login-layout">
         <section class="login-visual">
             <a href="{{ route('login') }}" class="login-brand">
-                <span class="login-brand-mark"><i class="fa-solid fa-layer-group"></i></span>
+                <span class="login-brand-mark"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
                 <span>PROJECT MONITORING</span>
             </a>
             <div class="login-visual-copy">
@@ -27,8 +27,9 @@
         </section>
 
         <section class="login-card">
+            <div class="login-card-inner">
             <div class="login-card-heading">
-                <span class="login-card-icon"><i class="fa-solid fa-arrow-right-to-bracket"></i></span>
+                <span class="login-card-icon"><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i></span>
                 <p class="login-kicker">Selamat datang kembali</p>
                 <h2>Masuk ke akun Anda</h2>
                 <p>Gunakan username dan password untuk melanjutkan.</p>
@@ -62,6 +63,7 @@
                 </button>
             </form>
             <p class="login-security-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Akses khusus untuk pengguna terdaftar</p>
+            </div>
         </section>
     </main>
 </body>

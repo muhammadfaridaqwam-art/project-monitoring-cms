@@ -14,10 +14,10 @@
         .exported { float: right; color: #595959; }
         .summary { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
         .summary td { width: 25%; border: 1px solid #ced3dc; padding: 6px; text-align: center; }
-        .summary .label { display: block; color: #595959; font-size: 7px; text-transform: uppercase; }
+        .summary .label { color: #595959; font-size: 7px; text-transform: uppercase; }
         .summary .value { display: block; margin-top: 2px; color: #09234f; font-size: 14px; font-weight: bold; }
         table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        table.data th { border: 1px solid #09234f; background: #09234f; color: #ffffff; padding: 5px 3px; text-align: center; text-transform: uppercase; }
+        table.data th { border: 1px solid #09234f; background: #09234f; color: #fff; padding: 5px 3px; text-align: center; text-transform: uppercase; }
         table.data td { border: 1px solid #e5e5e5; padding: 4px 3px; line-height: 1.25; overflow-wrap: anywhere; vertical-align: top; }
         table.data tr:nth-child(even) td { background: #fafbfa; }
         .no { width: 4%; text-align: center; }
@@ -28,7 +28,6 @@
         .contact-b { width: 12%; }
         .status { width: 11%; }
         .detail { width: 20%; }
-        .page-number { position: fixed; right: 0; bottom: -16px; color: #595959; }
     </style>
 </head>
 <body>
@@ -40,7 +39,6 @@
             <span class="exported">Tanggal export: {{ $exportedAt->format('d-m-Y H:i') }}</span>
         </div>
     </div>
-
     <table class="summary">
         <tr>
             <td><span class="label">Total Project</span><span class="value">{{ $summary['total'] }}</span></td>
@@ -49,18 +47,12 @@
             <td><span class="label">Belum Dimulai</span><span class="value">{{ $summary['pending'] }}</span></td>
         </tr>
     </table>
-
     <table class="data">
         <thead>
             <tr>
-                <th class="no">NO</th>
-                <th class="name">NAMA PROJECT</th>
-                <th class="team-a">TIM AWAL</th>
-                <th class="contact-a">KONTAK AWAL</th>
-                <th class="team-b">TIM LANJUTAN</th>
-                <th class="contact-b">KONTAK LANJUTAN</th>
-                <th class="status">STATUS</th>
-                <th class="detail">DETAIL STATUS</th>
+                <th class="no">NO</th><th class="name">NAMA PROJECT</th><th class="team-a">TIM AWAL</th>
+                <th class="contact-a">KONTAK AWAL</th><th class="team-b">TIM LANJUTAN</th>
+                <th class="contact-b">KONTAK LANJUTAN</th><th class="status">STATUS</th><th class="detail">DETAIL STATUS</th>
             </tr>
         </thead>
         <tbody>
@@ -78,12 +70,5 @@
             @endforeach
         </tbody>
     </table>
-    <script type="text/php">
-        if (isset($pdf)) {
-            $text = 'Halaman ' . $PAGE_NUM . ' dari ' . $PAGE_COUNT;
-            $font = $fontMetrics->getFont('DejaVu Sans');
-            $pdf->page_text(760, 575, $text, $font, 7, [89, 89, 89]);
-        }
-    </script>
 </body>
 </html>

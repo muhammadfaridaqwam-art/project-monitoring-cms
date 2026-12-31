@@ -79,9 +79,7 @@ class ProjectController extends Controller
                 })
                 ->count(),
         ];
-        $summary['pending'] = Project::query()
-            ->whereRaw('LOWER(status) LIKE ?', ['belum dimulai%'])
-            ->count();
+        $summary['pending'] = Project::query()->whereRaw('LOWER(status) LIKE ?', ['belum dimulai%'])->count();
 
         $projects = (clone $filteredQuery)
             ->orderBy('id', 'asc')
@@ -151,13 +149,9 @@ class ProjectController extends Controller
 
     public function exportExcel(Request $request)
     {
-        $projects = $this->filteredProjectsQuery($request)
-            ->orderBy('id')
-            ->get();
-
+        $projects = $this->filteredProjectsQuery($request)->orderBy('id')->get();
         if ($projects->isEmpty()) {
-            return redirect()
-                ->route('projects.index', Arr::only($request->query(), ['search', 'status', 'per_page', 'page']))
+            return redirect()->route('projects.index', Arr::only($request->query(), ['search', 'status']))
                 ->with('export_error', 'Tidak ada data project yang dapat diekspor.');
         }
 
@@ -165,27 +159,15 @@ class ProjectController extends Controller
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Daftar Project');
-
         $sheet->mergeCells('A1:H1');
         $sheet->setCellValue('A1', 'PROJECT MONITORING');
         $sheet->mergeCells('A2:H2');
         $sheet->setCellValue('A2', 'Tanggal export: '.$exportedAt->format('d-m-Y H:i'));
-
         $sheet->getStyle('A1:H2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(16)->getColor()->setARGB('FFFFFFFF');
         $sheet->getStyle('A1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FF09234F');
-        $sheet->getStyle('A2')->getFont()->setItalic(true)->setSize(10);
 
-        $headers = [
-            'NO',
-            'NAMA PROJECT',
-            'TIM AWAL',
-            'KONTAK AWAL',
-            'TIM LANJUTAN',
-            'KONTAK LANJUTAN',
-            'STATUS',
-            'DETAIL STATUS',
-        ];
+        $headers = ['NO', 'NAMA PROJECT', 'TIM AWAL', 'KONTAK AWAL', 'TIM LANJUTAN', 'KONTAK LANJUTAN', 'STATUS', 'DETAIL STATUS'];
         $sheet->fromArray($headers, null, 'A4');
         $sheet->getStyle('A4:H4')->getFont()->setBold(true)->setSize(10)->getColor()->setARGB('FFFFFFFF');
         $sheet->getStyle('A4:H4')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FF09234F');
@@ -206,47 +188,35 @@ class ProjectController extends Controller
                 $project->status_detail ?: '-',
             ], null, 'A'.$row);
             $sheet->getStyle('A'.$row.':H'.$row)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
-            $sheet->getStyle('A'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         }
 
         foreach (range('A', 'H') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
         $sheet->freezePane('A5');
-        $sheet->getRowDimension(1)->setRowHeight(24);
-        $sheet->getRowDimension(4)->setRowHeight(22);
 
         $filename = 'Project_Monitoring_'.$exportedAt->format('Y-m-d').'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) {
-            $writer = new Xlsx($spreadsheet);
-            $writer->save('php://output');
-        }, $filename, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ]);
+            (new Xlsx($spreadsheet))->save('php://output');
+        }, $filename, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
     }
 
     public function exportPdf(Request $request)
     {
-        $projects = $this->filteredProjectsQuery($request)
-            ->orderBy('id')
-            ->get();
-
+        $projects = $this->filteredProjectsQuery($request)->orderBy('id')->get();
         if ($projects->isEmpty()) {
-            return redirect()
-                ->route('projects.index', Arr::only($request->query(), ['search', 'status', 'per_page', 'page']))
+            return redirect()->route('projects.index', Arr::only($request->query(), ['search', 'status']))
                 ->with('export_error', 'Tidak ada data project yang dapat diekspor.');
         }
 
         $exportedAt = now();
         $summary = [
             'total' => Project::query()->count(),
-            'completed' => Project::query()
-                ->where(function ($query) {
-                    $query->whereRaw('LOWER(status) = ?', ['selesai'])
-                        ->orWhereRaw('LOWER(status) LIKE ?', ['sudah selesai%']);
-                })
-                ->count(),
+            'completed' => Project::query()->where(function ($query) {
+                $query->whereRaw('LOWER(status) = ?', ['selesai'])
+                    ->orWhereRaw('LOWER(status) LIKE ?', ['sudah selesai%']);
+            })->count(),
             'in_progress' => Project::query()->whereRaw('LOWER(status) LIKE ?', ['on progres%'])->count(),
             'pending' => Project::query()->whereRaw('LOWER(status) LIKE ?', ['belum dimulai%'])->count(),
         ];

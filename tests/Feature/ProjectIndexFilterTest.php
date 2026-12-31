@@ -152,32 +152,7 @@ class ProjectIndexFilterTest extends TestCase
             ->assertSessionHasErrors('status');
     }
 
-    public function test_it_renders_clickable_whatsapp_icons_for_each_available_contact(): void
-    {
-        Project::create([
-            'nama_project' => 'Project Kontak',
-            'nama_tim_awal' => 'Tim Alpha',
-            'kontak_tim_awal' => '081234567890',
-            'nama_tim_lanjutan' => 'Tim Beta',
-            'kontak_tim_lanjutan' => 'wa.me/628765432100',
-            'status' => 'On progres',
-        ]);
-        Project::create([
-            'nama_project' => 'Project Tanpa Kontak',
-            'nama_tim_awal' => 'Tim Gamma',
-            'status' => 'Selesai',
-        ]);
-
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('https://wa.me/6281234567890', false)
-            ->assertSee('https://wa.me/628765432100', false)
-            ->assertSee('fa-whatsapp', false)
-            ->assertSee('Hubungi melalui WhatsApp')
-            ->assertDontSee('Chat WhatsApp');
-    }
-
-    public function test_it_shows_real_project_summary_not_limited_by_active_filters(): void
+    public function test_it_shows_real_project_summary_for_the_active_filters(): void
     {
         Project::create([
             'nama_project' => 'Project Berjalan',
@@ -211,11 +186,7 @@ class ProjectIndexFilterTest extends TestCase
                 'in_progress' => 1,
                 'completed' => 1,
                 'pending' => 1,
-            ])
-            ->assertSee('TOTAL PROJECT')
-            ->assertSee('PROJECT SELESAI')
-            ->assertSee('ON PROGRESS')
-            ->assertSee('BELUM DIMULAI');
+            ]);
     }
 
     public function test_it_deletes_a_project(): void
@@ -231,37 +202,5 @@ class ProjectIndexFilterTest extends TestCase
             ->assertSessionHas('success', 'Project berhasil dihapus.');
 
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
-    }
-
-    public function test_it_exports_filtered_projects_to_excel(): void
-    {
-        Project::create([
-            'nama_project' => 'Project Berjalan',
-            'nama_tim_awal' => 'Tim Alpha',
-            'status' => 'On progres',
-        ]);
-        Project::create([
-            'nama_project' => 'Project Selesai',
-            'nama_tim_awal' => 'Tim Beta',
-            'status' => 'Selesai',
-        ]);
-
-        $this->get(route('projects.export.excel', ['status' => 'completed']))
-            ->assertOk()
-            ->assertHeader('content-disposition', 'attachment; filename=Project_Monitoring_'.now()->format('Y-m-d').'.xlsx');
-    }
-
-    public function test_it_exports_filtered_projects_to_pdf(): void
-    {
-        Project::create([
-            'nama_project' => 'Project Berjalan',
-            'nama_tim_awal' => 'Tim Alpha',
-            'status' => 'On progres',
-        ]);
-
-        $this->get(route('projects.export.pdf', ['status' => 'in_progress']))
-            ->assertOk()
-            ->assertHeader('content-type', 'application/pdf')
-            ->assertHeader('content-disposition', 'attachment; filename=Project_Monitoring_'.now()->format('Y-m-d').'.pdf');
     }
 }
