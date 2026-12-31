@@ -210,7 +210,8 @@ class ProjectIndexFilterTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('data-label="Link"', false)
+            ->assertSee('data-label="Drive"', false)
+            ->assertDontSee('data-label="Link"', false)
             ->assertDontSee('data-label="GitHub"', false)
             ->assertSee('https://drive.google.com/drive/folders/project-link', false)
             ->assertSee('https://github.com/project-monitoring/project-link', false)

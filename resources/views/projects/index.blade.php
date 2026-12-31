@@ -172,7 +172,7 @@
                             <th scope="col" class="column-secondary">Kontak lanjutan</th>
                             <th scope="col">Status</th>
                             <th scope="col" class="column-secondary">Detail status</th>
-                            <th scope="col" class="column-secondary">Link</th>
+                            <th scope="col" class="column-secondary">Drive</th>
                             <th scope="col">Aksi</th>
                         </tr>
                     </thead>
@@ -217,7 +217,7 @@
                                     @endif
                                 </td>
                                 <td class="column-secondary status-detail-cell" data-label="Detail status">{{ $project->status_detail ?: '-' }}</td>
-                                <td class="column-secondary project-link-cell" data-label="Link">
+                                <td class="column-secondary project-link-cell" data-label="Drive">
                                     <div class="project-link-actions">
                                         @if($project->gdrive_link)
                                             <a href="{{ $project->gdrive_link }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive" title="Buka Google Drive" aria-label="Buka Google Drive">
