@@ -29,11 +29,9 @@
         .contact-b { width: 9%; }
         .status { width: 8%; }
         .detail { width: 15%; }
-        .drive { width: 12%; }
-        .github { width: 10%; }
-        .drive a { color: #09234f; text-decoration: underline; overflow-wrap: anywhere; }
-        .drive a:hover { color: #09234f; }
-        .github a { color: #09234f; text-decoration: underline; overflow-wrap: anywhere; }
+        .link { width: 22%; }
+        .link a { color: #09234f; text-decoration: underline; overflow-wrap: anywhere; }
+        .link a + a { margin-left: 8px; }
         .status, .detail { overflow-wrap: anywhere; }
         .data tr { page-break-inside: avoid; }
         .page-number { position: fixed; right: 0; bottom: -16px; color: #595959; }
@@ -69,8 +67,7 @@
                 <th class="contact-b">KONTAK LANJUTAN</th>
                 <th class="status">STATUS</th>
                 <th class="detail">DETAIL STATUS</th>
-                <th class="drive">GOOGLE DRIVE</th>
-                <th class="github">GITHUB</th>
+                <th class="link">LINK</th>
             </tr>
         </thead>
         <tbody>
@@ -84,17 +81,14 @@
                     <td class="contact-b">{{ $project->kontak_tim_lanjutan ?: '-' }}</td>
                     <td class="status">{{ $project->status }}</td>
                     <td class="detail">{{ $project->status_detail ?: '-' }}</td>
-                    <td class="drive">
+                    <td class="link">
                         @if($project->gdrive_link)
                             <a href="{{ $project->gdrive_link }}" target="_blank" rel="noopener noreferrer">Google Drive</a>
-                        @else
-                            -
                         @endif
-                    </td>
-                    <td class="github">
                         @if($project->github_link)
                             <a href="{{ $project->github_link }}" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        @else
+                        @endif
+                        @if(!$project->gdrive_link && !$project->github_link)
                             -
                         @endif
                     </td>

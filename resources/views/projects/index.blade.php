@@ -172,8 +172,7 @@
                             <th scope="col" class="column-secondary">Kontak lanjutan</th>
                             <th scope="col">Status</th>
                             <th scope="col" class="column-secondary">Detail status</th>
-                            <th scope="col" class="column-secondary">Drive</th>
-                            <th scope="col" class="column-secondary">GitHub</th>
+                            <th scope="col" class="column-secondary">Link</th>
                             <th scope="col">Aksi</th>
                         </tr>
                     </thead>
@@ -218,31 +217,30 @@
                                     @endif
                                 </td>
                                 <td class="column-secondary status-detail-cell" data-label="Detail status">{{ $project->status_detail ?: '-' }}</td>
-                                <td class="column-secondary" data-label="Drive">
-                                    <a href="{{ $project->gdrive_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive" @if(!$project->gdrive_link) aria-disabled="true" @endif>
-                                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                                        <span>Lihat</span>
-                                    </a>
-                                </td>
-                                <td class="column-secondary" data-label="GitHub">
-                                    <a href="{{ $project->github_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive" @if(!$project->github_link) aria-disabled="true" @endif>
-                                        <i class="fa-brands fa-github" aria-hidden="true"></i>
-                                        <span>Lihat</span>
-                                    </a>
+                                <td class="column-secondary project-link-cell" data-label="Link">
+                                    <div class="project-link-actions">
+                                        @if($project->gdrive_link)
+                                            <a href="{{ $project->gdrive_link }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive" title="Buka Google Drive" aria-label="Buka Google Drive">
+                                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                                <span>Drive</span>
+                                            </a>
+                                        @endif
+                                        @if($project->github_link)
+                                            <a href="{{ $project->github_link }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive" title="Buka GitHub" aria-label="Buka GitHub">
+                                                <i class="fa-brands fa-github" aria-hidden="true"></i>
+                                                <span>GitHub</span>
+                                            </a>
+                                        @endif
+                                        @if(!$project->gdrive_link && !$project->github_link)
+                                            <span class="muted-dash">-</span>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td class="actions-cell" data-label="Aksi">
                                     <div class="row-actions">
                                         <a href="{{ route('projects.edit', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" class="btn-edit-cms" title="Edit project" aria-label="Edit {{ $project->nama_project }}">
                                             <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                                             Edit
-                                        </a>
-                                        <a href="{{ $project->gdrive_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive mobile-action-view" title="Buka Google Drive" @if(!$project->gdrive_link) aria-disabled="true" @endif>
-                                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                                            <span>Lihat</span>
-                                        </a>
-                                        <a href="{{ $project->github_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive mobile-action-view" title="Buka GitHub" @if(!$project->github_link) aria-disabled="true" @endif>
-                                            <i class="fa-brands fa-github" aria-hidden="true"></i>
-                                            <span>GitHub</span>
                                         </a>
                                         <form action="{{ route('projects.destroy', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" method="POST" class="delete-project-form">
                                             @csrf

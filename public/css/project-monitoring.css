@@ -528,6 +528,17 @@ summary:focus-visible {
     white-space: nowrap;
 }
 .btn-gdrive:hover, .btn-edit-cms:hover { border-color: var(--registry-blue); color: var(--registry-blue); }
+.project-link-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+.project-link-actions .btn-gdrive {
+    min-height: 32px;
+    padding: 0 7px;
+    font-size: 9px;
+}
 .btn-delete-cms { border-color: #aeb1b5; color: var(--carbon); }
 .btn-delete-cms:hover { border-color: var(--carbon); background: var(--carbon); color: var(--paper-white); }
 

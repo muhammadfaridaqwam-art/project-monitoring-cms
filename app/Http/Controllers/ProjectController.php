@@ -194,12 +194,12 @@ class ProjectController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Daftar Project');
 
-        $sheet->mergeCells('A1:J1');
+        $sheet->mergeCells('A1:I1');
         $sheet->setCellValue('A1', 'PROJECT MONITORING');
-        $sheet->mergeCells('A2:J2');
+        $sheet->mergeCells('A2:I2');
         $sheet->setCellValue('A2', 'Tanggal export: '.$exportedAt->format('d-m-Y H:i'));
 
-        $sheet->getStyle('A1:J2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('A1:I2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(16)->getColor()->setARGB('FFFFFFFF');
         $sheet->getStyle('A1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FF09234F');
         $sheet->getStyle('A2')->getFont()->setItalic(true)->setSize(10);
@@ -213,15 +213,14 @@ class ProjectController extends Controller
             'KONTAK LANJUTAN',
             'STATUS',
             'DETAIL STATUS',
-            'GOOGLE DRIVE',
-            'GITHUB',
+            'LINK',
         ];
         $sheet->fromArray($headers, null, 'A4');
-        $sheet->getStyle('A4:J4')->getFont()->setBold(true)->setSize(10)->getColor()->setARGB('FFFFFFFF');
-        $sheet->getStyle('A4:J4')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FF09234F');
-        $sheet->getStyle('A4:J4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
-        $sheet->getStyle('A4:J4')->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
-        $sheet->setAutoFilter('A4:J'.($projects->count() + 4));
+        $sheet->getStyle('A4:I4')->getFont()->setBold(true)->setSize(10)->getColor()->setARGB('FFFFFFFF');
+        $sheet->getStyle('A4:I4')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FF09234F');
+        $sheet->getStyle('A4:I4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('A4:I4')->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
+        $sheet->setAutoFilter('A4:I'.($projects->count() + 4));
 
         foreach ($projects->values() as $index => $project) {
             $row = $index + 5;
@@ -234,23 +233,20 @@ class ProjectController extends Controller
                 $project->kontak_tim_lanjutan ?: '-',
                 $project->status,
                 $project->status_detail ?: '-',
-                $project->gdrive_link ?: '-',
-                $project->github_link ?: '-',
+                $this->excelLinkText($project),
             ], null, 'A'.$row);
-            $sheet->getStyle('A'.$row.':J'.$row)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
+            $sheet->getStyle('A'.$row.':I'.$row)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
             $sheet->getStyle('A'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('I'.$row)->getAlignment()->setWrapText(true);
-            $sheet->getStyle('J'.$row)->getAlignment()->setWrapText(true);
 
             if ($project->gdrive_link) {
                 $sheet->getCell('I'.$row)->getHyperlink()->setUrl($project->gdrive_link);
-            }
-            if ($project->github_link) {
-                $sheet->getCell('J'.$row)->getHyperlink()->setUrl($project->github_link);
+            } elseif ($project->github_link) {
+                $sheet->getCell('I'.$row)->getHyperlink()->setUrl($project->github_link);
             }
         }
 
-        foreach (range('A', 'J') as $column) {
+        foreach (range('A', 'I') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
         $sheet->freezePane('A5');
@@ -352,7 +348,7 @@ class ProjectController extends Controller
             echo '<table><tr><td colspan="9" class="title">PROJECT MONITORING</td></tr>';
             echo '<tr><td colspan="9" class="date">Tanggal export: '.$exportedAt->format('d-m-Y H:i').'</td></tr>';
             echo '<tr><td colspan="9">&nbsp;</td></tr>';
-            echo '<tr><th>NO</th><th>NAMA PROJECT</th><th>TIM AWAL</th><th>KONTAK AWAL</th><th>TIM LANJUTAN</th><th>KONTAK LANJUTAN</th><th>STATUS</th><th>DETAIL STATUS</th><th>GOOGLE DRIVE</th><th>GITHUB</th></tr>';
+            echo '<tr><th>NO</th><th>NAMA PROJECT</th><th>TIM AWAL</th><th>KONTAK AWAL</th><th>TIM LANJUTAN</th><th>KONTAK LANJUTAN</th><th>STATUS</th><th>DETAIL STATUS</th><th>LINK</th></tr>';
             foreach ($projects->values() as $index => $project) {
                 $rowClass = $index % 2 === 1 ? ' class="even"' : '';
                 echo '<tr'.$rowClass.'>';
@@ -364,8 +360,7 @@ class ProjectController extends Controller
                 echo '<td class="contact">'.$this->xlsEscape($project->kontak_tim_lanjutan ?: '-').'</td>';
                 echo '<td class="status">'.$this->xlsEscape($project->status).'</td>';
                 echo '<td class="detail">'.$this->xlsEscape($project->status_detail ?: '-').'</td>';
-                echo '<td class="drive">'.($project->gdrive_link ? '<a href="'.$this->xlsEscape($project->gdrive_link).'">Google Drive</a>' : '-').'</td>';
-                echo '<td class="drive">'.($project->github_link ? '<a href="'.$this->xlsEscape($project->github_link).'">GitHub</a>' : '-').'</td>';
+                echo '<td class="drive">'.$this->xlsLinkHtml($project).'</td>';
                 echo '</tr>';
             }
             echo '</table></body></html>';
@@ -379,14 +374,40 @@ class ProjectController extends Controller
         return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
+    private function excelLinkText(Project $project): string
+    {
+        $links = [];
+        if ($project->gdrive_link) {
+            $links[] = 'Drive: '.$project->gdrive_link;
+        }
+        if ($project->github_link) {
+            $links[] = 'GitHub: '.$project->github_link;
+        }
+
+        return $links ? implode("\n", $links) : '-';
+    }
+
+    private function xlsLinkHtml(Project $project): string
+    {
+        $links = [];
+        if ($project->gdrive_link) {
+            $links[] = '<a href="'.$this->xlsEscape($project->gdrive_link).'">Google Drive</a>';
+        }
+        if ($project->github_link) {
+            $links[] = '<a href="'.$this->xlsEscape($project->github_link).'">GitHub</a>';
+        }
+
+        return $links ? implode(' | ', $links) : '-';
+    }
+
     private function nativePdf(Collection $projects, array $summary, $exportedAt): string
     {
         $pageWidth = 841.89;
         $pageHeight = 595.28;
         $margin = 36;
         $tableTop = 132;
-        $columnWidths = [24, 135, 82, 68, 82, 68, 62, 145, 52, 52];
-        $headers = ['NO', 'NAMA PROJECT', 'TIM AWAL', 'KONTAK AWAL', 'TIM LANJUTAN', 'KONTAK LANJUTAN', 'STATUS', 'DETAIL STATUS', 'DRIVE', 'GITHUB'];
+        $columnWidths = [24, 135, 82, 68, 82, 68, 62, 145, 104];
+        $headers = ['NO', 'NAMA PROJECT', 'TIM AWAL', 'KONTAK AWAL', 'TIM LANJUTAN', 'KONTAK LANJUTAN', 'STATUS', 'DETAIL STATUS', 'LINK'];
         $pages = [];
         $pageRows = [];
         $currentRows = [];
@@ -402,8 +423,7 @@ class ProjectController extends Controller
                 $project->kontak_tim_lanjutan ?: '-',
                 $project->status,
                 $project->status_detail ?: '-',
-                $project->gdrive_link ? 'Google Drive' : '-',
-                $project->github_link ? 'GitHub' : '-',
+                $this->nativePdfLinkText($project),
             ];
             $rowHeight = $this->pdfRowHeight($row, $columnWidths);
             if ($currentRows && $currentHeight + $rowHeight > $pageHeight - $tableTop - 48) {
@@ -423,6 +443,19 @@ class ProjectController extends Controller
         }
 
         return $this->nativePdfDocument($pages, $pageWidth, $pageHeight);
+    }
+
+    private function nativePdfLinkText(Project $project): string
+    {
+        $links = [];
+        if ($project->gdrive_link) {
+            $links[] = 'DRIVE';
+        }
+        if ($project->github_link) {
+            $links[] = 'GITHUB';
+        }
+
+        return $links ? implode(' / ', $links) : '-';
     }
 
     private function pdfRowHeight(array $row, array $columnWidths): float
@@ -493,10 +526,10 @@ class ProjectController extends Controller
                     $commands[] = 'BT /F3 7 Tf '.($x + 3).' '.$textY.' Tm ('.$this->pdfEscape($line).') Tj ET';
                 }
                 if ($index === 8 && $driveLink) {
-                    $annotations[] = [$x + 3, $pageHeight - $y - $rowHeight + 2, $x + $width - 3, $pageHeight - $y - 2, $driveLink];
+                    $annotations[] = [$x + 3, $pageHeight - $y - $rowHeight + 2, $x + $width / 2 - 3, $pageHeight - $y - 2, $driveLink];
                 }
-                if ($index === 9 && $githubLink) {
-                    $annotations[] = [$x + 3, $pageHeight - $y - $rowHeight + 2, $x + $width - 3, $pageHeight - $y - 2, $githubLink];
+                if ($index === 8 && $githubLink) {
+                    $annotations[] = [$x + $width / 2 + 3, $pageHeight - $y - $rowHeight + 2, $x + $width - 3, $pageHeight - $y - 2, $githubLink];
                 }
                 $x += $width;
             }

@@ -198,6 +198,26 @@ class ProjectIndexFilterTest extends TestCase
             ->assertDontSee('Chat WhatsApp');
     }
 
+    public function test_drive_and_github_links_share_one_project_link_column(): void
+    {
+        Project::create([
+            'nama_project' => 'Project Link',
+            'nama_tim_awal' => 'Tim Alpha',
+            'status' => 'Selesai',
+            'gdrive_link' => 'https://drive.google.com/drive/folders/project-link',
+            'github_link' => 'https://github.com/project-monitoring/project-link',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-label="Link"', false)
+            ->assertDontSee('data-label="GitHub"', false)
+            ->assertSee('https://drive.google.com/drive/folders/project-link', false)
+            ->assertSee('https://github.com/project-monitoring/project-link', false)
+            ->assertSee('Buka Google Drive')
+            ->assertSee('Buka GitHub');
+    }
+
     public function test_it_shows_real_project_summary_not_limited_by_active_filters(): void
     {
         Project::create([
@@ -278,12 +298,10 @@ class ProjectIndexFilterTest extends TestCase
         $spreadsheet = (new Xlsx)->load($tempFile);
         $sheet = $spreadsheet->getActiveSheet();
 
-        $this->assertSame('GOOGLE DRIVE', $sheet->getCell('I4')->getValue());
-        $this->assertSame('GITHUB', $sheet->getCell('J4')->getValue());
-        $this->assertSame('https://drive.google.com/drive/folders/project-selesai', $sheet->getCell('I5')->getValue());
+        $this->assertSame('LINK', $sheet->getCell('I4')->getValue());
+        $this->assertStringContainsString('Drive: https://drive.google.com/drive/folders/project-selesai', $sheet->getCell('I5')->getValue());
+        $this->assertStringContainsString('GitHub: https://github.com/project-monitoring/project-selesai', $sheet->getCell('I5')->getValue());
         $this->assertSame('https://drive.google.com/drive/folders/project-selesai', $sheet->getCell('I5')->getHyperlink()->getUrl());
-        $this->assertSame('https://github.com/project-monitoring/project-selesai', $sheet->getCell('J5')->getValue());
-        $this->assertSame('https://github.com/project-monitoring/project-selesai', $sheet->getCell('J5')->getHyperlink()->getUrl());
 
         $spreadsheet->disconnectWorksheets();
         unlink($tempFile);
@@ -309,8 +327,7 @@ class ProjectIndexFilterTest extends TestCase
         $bytes = ob_get_clean();
         $this->assertStringContainsString('<table', $bytes);
         $this->assertStringContainsString('background:#09234f', $bytes);
-        $this->assertStringContainsString('GOOGLE DRIVE', $bytes);
-        $this->assertStringContainsString('GITHUB', $bytes);
+        $this->assertStringContainsString('LINK', $bytes);
         $this->assertStringContainsString('Fallback Project', $bytes);
         $this->assertStringContainsString('href="https://drive.google.com/drive/folders/fallback-project"', $bytes);
         $this->assertStringContainsString('href="https://github.com/project-monitoring/fallback-project"', $bytes);
@@ -442,6 +459,8 @@ class ProjectIndexFilterTest extends TestCase
 
         $this->assertStringContainsString('href="https://drive.google.com/drive/folders/project-berjalan"', $html);
         $this->assertStringContainsString('href="https://github.com/project-monitoring/project-berjalan"', $html);
+        $this->assertStringContainsString('<th class="link">LINK</th>', $html);
+        $this->assertStringContainsString('<td class="link">', $html);
         $this->assertStringContainsString('Google Drive', $html);
         $this->assertStringContainsString('GitHub', $html);
     }
