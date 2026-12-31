@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -181,6 +183,11 @@ class ProjectController extends Controller
         }
 
         $exportedAt = now();
+
+        if (! class_exists(Spreadsheet::class)) {
+            return $this->nativeXlsxDownload($projects, $exportedAt);
+        }
+
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Daftar Project');
@@ -267,13 +274,189 @@ class ProjectController extends Controller
         $exportedAt = now();
         $summary = $this->summaryForProjects($projects);
 
-        $pdf = app('dompdf.wrapper')->loadView('exports.projects-pdf', [
+        $viewData = [
             'projects' => $projects,
             'summary' => $summary,
             'exportedAt' => $exportedAt,
-        ]);
-        $pdf->setPaper('a4', 'landscape');
+        ];
+        $filename = 'Project_Monitoring_'.$exportedAt->format('Y-m-d').'.pdf';
 
-        return $pdf->download('Project_Monitoring_'.$exportedAt->format('Y-m-d').'.pdf');
+        if (app()->bound('dompdf.wrapper')) {
+            $pdf = app('dompdf.wrapper')->loadView('exports.projects-pdf', $viewData);
+            $pdf->setPaper('a4', 'landscape');
+
+            return $pdf->download($filename);
+        }
+
+        $options = new Options;
+        $options->set('isRemoteEnabled', true);
+        $pdf = new Dompdf($options);
+        $pdf->loadHtml(view('exports.projects-pdf', $viewData)->render());
+        $pdf->setPaper('A4', 'landscape');
+        $pdf->render();
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
+    }
+
+    private function nativeXlsxDownload(Collection $projects, $exportedAt)
+    {
+        $tempFile = tempnam(sys_get_temp_dir(), 'xlsx');
+
+        if (! $tempFile || ! class_exists('ZipArchive')) {
+            return response()->streamDownload(function () use ($projects) {
+                $output = fopen('php://output', 'w');
+                fputcsv($output, ['NO', 'NAMA PROJECT', 'TIM AWAL', 'KONTAK AWAL', 'TIM LANJUTAN', 'KONTAK LANJUTAN', 'STATUS', 'DETAIL STATUS', 'GOOGLE DRIVE']);
+                foreach ($projects->values() as $index => $project) {
+                    fputcsv($output, [
+                        $index + 1,
+                        $project->nama_project,
+                        $project->nama_tim_awal,
+                        $project->kontak_tim_awal ?: '-',
+                        $project->nama_tim_lanjutan ?: '-',
+                        $project->kontak_tim_lanjutan ?: '-',
+                        $project->status,
+                        $project->status_detail ?: '-',
+                        $project->gdrive_link ?: '-',
+                    ]);
+                }
+                fclose($output);
+            }, 'Project_Monitoring_'.$exportedAt->format('Y-m-d').'.csv', [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+            ]);
+        }
+
+        $zip = new \ZipArchive;
+        $zip->open($tempFile, \ZipArchive::OVERWRITE);
+        $zip->addFromString('[Content_Types].xml', $this->xlsxContentTypesXml());
+        $zip->addFromString('_rels/.rels', $this->xlsxRootRelationshipsXml());
+        $zip->addFromString('docProps/app.xml', $this->xlsxAppPropertiesXml());
+        $zip->addFromString('docProps/core.xml', $this->xlsxCorePropertiesXml($exportedAt));
+        $zip->addFromString('xl/workbook.xml', $this->xlsxWorkbookXml());
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $this->xlsxWorkbookRelationshipsXml());
+        $zip->addFromString('xl/styles.xml', $this->xlsxStylesXml());
+        $zip->addFromString('xl/worksheets/sheet1.xml', $this->xlsxWorksheetXml($projects, $exportedAt));
+        $zip->addFromString('xl/worksheets/_rels/sheet1.xml.rels', $this->xlsxWorksheetRelationshipsXml($projects));
+        $zip->close();
+
+        return response()->streamDownload(function () use ($tempFile) {
+            readfile($tempFile);
+            unlink($tempFile);
+        }, 'Project_Monitoring_'.$exportedAt->format('Y-m-d').'.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    private function xlsxContentTypesXml(): string
+    {
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>
+</Types>';
+    }
+
+    private function xlsxRootRelationshipsXml(): string
+    {
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>
+</Relationships>';
+    }
+
+    private function xlsxAppPropertiesXml(): string
+    {
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>Project Monitoring</Application></Properties>';
+    }
+
+    private function xlsxCorePropertiesXml($exportedAt): string
+    {
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator xmlns:dc="http://purl.org/dc/elements/1.1/">Project Monitoring</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">'.$exportedAt->toIso8601String().'</dcterms:created></cp:coreProperties>';
+    }
+
+    private function xlsxWorkbookXml(): string
+    {
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Daftar Project" sheetId="1" r:id="rId1"/></sheets></workbook>';
+    }
+
+    private function xlsxWorkbookRelationshipsXml(): string
+    {
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+    }
+
+    private function xlsxStylesXml(): string
+    {
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs></styleSheet>';
+    }
+
+    private function xlsxWorksheetXml(Collection $projects, $exportedAt): string
+    {
+        $rows = [];
+        $headers = ['NO', 'NAMA PROJECT', 'TIM AWAL', 'KONTAK AWAL', 'TIM LANJUTAN', 'KONTAK LANJUTAN', 'STATUS', 'DETAIL STATUS', 'GOOGLE DRIVE'];
+        $rows[] = $this->xlsxRowXml(1, ['PROJECT MONITORING']);
+        $rows[] = $this->xlsxRowXml(2, ['Tanggal export: '.$exportedAt->format('d-m-Y H:i')]);
+        $rows[] = $this->xlsxRowXml(4, $headers);
+
+        foreach ($projects->values() as $index => $project) {
+            $rows[] = $this->xlsxRowXml($index + 5, [
+                $index + 1,
+                $project->nama_project,
+                $project->nama_tim_awal,
+                $project->kontak_tim_awal ?: '-',
+                $project->nama_tim_lanjutan ?: '-',
+                $project->kontak_tim_lanjutan ?: '-',
+                $project->status,
+                $project->status_detail ?: '-',
+                $project->gdrive_link ?: '-',
+            ]);
+        }
+
+        $hyperlinks = [];
+        foreach ($projects->values() as $index => $project) {
+            if ($project->gdrive_link) {
+                $hyperlinks[] = '<hyperlink ref="I'.($index + 5).'" r:id="rId'.($index + 1).'"/>';
+            }
+        }
+
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="9" width="18" customWidth="1"/></cols><sheetData>'.implode('', $rows).'</sheetData><autoFilter ref="A4:I'.($projects->count() + 4).'"/><hyperlinks>'.implode('', $hyperlinks).'</hyperlinks></worksheet>';
+    }
+
+    private function xlsxRowXml(int $rowNumber, array $values): string
+    {
+        $cells = [];
+        foreach (array_values($values) as $index => $value) {
+            $column = chr(65 + $index);
+            $cells[] = '<c r="'.$column.$rowNumber.'" t="inlineStr"><is><t>'.htmlspecialchars((string) $value, ENT_XML1 | ENT_QUOTES, 'UTF-8').'</t></is></c>';
+        }
+
+        return '<row r="'.$rowNumber.'">'.implode('', $cells).'</row>';
+    }
+
+    private function xlsxWorksheetRelationshipsXml(Collection $projects): string
+    {
+        $relationships = [];
+        foreach ($projects->values() as $index => $project) {
+            if ($project->gdrive_link) {
+                $relationships[] = '<Relationship Id="rId'.($index + 1).'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="'.htmlspecialchars($project->gdrive_link, ENT_XML1 | ENT_QUOTES, 'UTF-8').'" TargetMode="External"/>';
+            }
+        }
+
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'.implode('', $relationships).'</Relationships>';
     }
 }

@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\ProjectController;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
+use ReflectionMethod;
 use Tests\TestCase;
 
 class ProjectIndexFilterTest extends TestCase
@@ -264,6 +266,37 @@ class ProjectIndexFilterTest extends TestCase
         $this->assertSame('GOOGLE DRIVE', $sheet->getCell('I4')->getValue());
         $this->assertSame('https://drive.google.com/drive/folders/project-selesai', $sheet->getCell('I5')->getValue());
         $this->assertSame('https://drive.google.com/drive/folders/project-selesai', $sheet->getCell('I5')->getHyperlink()->getUrl());
+
+        $spreadsheet->disconnectWorksheets();
+        unlink($tempFile);
+    }
+
+    public function test_native_xlsx_fallback_creates_a_valid_workbook_with_drive_hyperlink(): void
+    {
+        Project::create([
+            'nama_project' => 'Fallback Project',
+            'nama_tim_awal' => 'Tim Alpha',
+            'status' => 'Selesai',
+            'gdrive_link' => 'https://drive.google.com/drive/folders/fallback-project',
+        ]);
+
+        $controller = app(ProjectController::class);
+        $method = new ReflectionMethod($controller, 'nativeXlsxDownload');
+        $method->setAccessible(true);
+        $response = $method->invoke($controller, Project::query()->get(), now());
+
+        ob_start();
+        $response->getCallback()();
+        $bytes = ob_get_clean();
+        $tempFile = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($tempFile, $bytes);
+
+        $spreadsheet = (new Xlsx)->load($tempFile);
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $this->assertSame('GOOGLE DRIVE', $sheet->getCell('I4')->getFormattedValue());
+        $this->assertSame('https://drive.google.com/drive/folders/fallback-project', $sheet->getCell('I5')->getFormattedValue());
+        $this->assertSame('https://drive.google.com/drive/folders/fallback-project', $sheet->getCell('I5')->getHyperlink()->getUrl());
 
         $spreadsheet->disconnectWorksheets();
         unlink($tempFile);
