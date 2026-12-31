@@ -184,7 +184,7 @@ class ProjectController extends Controller
         $exportedAt = now();
 
         if (! class_exists(Spreadsheet::class)) {
-            return $this->nativeXlsxDownload($projects, $exportedAt);
+            return $this->nativeCsvDownload($projects, $exportedAt);
         }
 
         $spreadsheet = new Spreadsheet;
@@ -287,63 +287,238 @@ class ProjectController extends Controller
             return $pdf->download($filename);
         }
 
-        $pdf = new Dompdf;
-        $pdf->loadHtml(view('exports.projects-pdf', $viewData)->render());
-        $pdf->setPaper('A4', 'landscape');
-        $pdf->render();
+        if (class_exists(Dompdf::class)) {
+            $pdf = new Dompdf;
+            $pdf->loadHtml(view('exports.projects-pdf', $viewData)->render());
+            $pdf->setPaper('A4', 'landscape');
+            $pdf->render();
+            $pdfBytes = $pdf->output();
+        } else {
+            $pdfBytes = $this->nativePdf($projects, $summary, $exportedAt);
+        }
 
-        return response($pdf->output(), 200, [
+        return response($pdfBytes, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ]);
     }
 
-    private function nativeXlsxDownload(Collection $projects, $exportedAt)
+    private function nativeCsvDownload(Collection $projects, $exportedAt)
     {
-        $tempFile = tempnam(sys_get_temp_dir(), 'xlsx');
+        return response()->streamDownload(function () use ($projects) {
+            $output = fopen('php://output', 'w');
+            fwrite($output, "\xEF\xBB\xBF");
+            fputcsv($output, ['NO', 'NAMA PROJECT', 'TIM AWAL', 'KONTAK AWAL', 'TIM LANJUTAN', 'KONTAK LANJUTAN', 'STATUS', 'DETAIL STATUS', 'GOOGLE DRIVE']);
+            foreach ($projects->values() as $index => $project) {
+                fputcsv($output, [
+                    $index + 1,
+                    $project->nama_project,
+                    $project->nama_tim_awal,
+                    $project->kontak_tim_awal ?: '-',
+                    $project->nama_tim_lanjutan ?: '-',
+                    $project->kontak_tim_lanjutan ?: '-',
+                    $project->status,
+                    $project->status_detail ?: '-',
+                    $project->gdrive_link ?: '-',
+                ]);
+            }
+            fclose($output);
+        }, 'Project_Monitoring_'.$exportedAt->format('Y-m-d').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
 
-        if (! $tempFile || ! class_exists('ZipArchive')) {
-            return response()->streamDownload(function () use ($projects) {
-                $output = fopen('php://output', 'w');
-                fputcsv($output, ['NO', 'NAMA PROJECT', 'TIM AWAL', 'KONTAK AWAL', 'TIM LANJUTAN', 'KONTAK LANJUTAN', 'STATUS', 'DETAIL STATUS', 'GOOGLE DRIVE']);
-                foreach ($projects->values() as $index => $project) {
-                    fputcsv($output, [
-                        $index + 1,
-                        $project->nama_project,
-                        $project->nama_tim_awal,
-                        $project->kontak_tim_awal ?: '-',
-                        $project->nama_tim_lanjutan ?: '-',
-                        $project->kontak_tim_lanjutan ?: '-',
-                        $project->status,
-                        $project->status_detail ?: '-',
-                        $project->gdrive_link ?: '-',
-                    ]);
-                }
-                fclose($output);
-            }, 'Project_Monitoring_'.$exportedAt->format('Y-m-d').'.csv', [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-            ]);
+    private function nativePdf(Collection $projects, array $summary, $exportedAt): string
+    {
+        $pageWidth = 841.89;
+        $pageHeight = 595.28;
+        $margin = 36;
+        $tableTop = 132;
+        $columnWidths = [24, 145, 90, 72, 90, 72, 68, 155, 54];
+        $headers = ['NO', 'NAMA PROJECT', 'TIM AWAL', 'KONTAK AWAL', 'TIM LANJUTAN', 'KONTAK LANJUTAN', 'STATUS', 'DETAIL STATUS', 'DRIVE'];
+        $pages = [];
+        $pageRows = [];
+        $currentRows = [];
+        $currentHeight = 0;
+
+        foreach ($projects->values() as $index => $project) {
+            $row = [
+                $index + 1,
+                $project->nama_project,
+                $project->nama_tim_awal,
+                $project->kontak_tim_awal ?: '-',
+                $project->nama_tim_lanjutan ?: '-',
+                $project->kontak_tim_lanjutan ?: '-',
+                $project->status,
+                $project->status_detail ?: '-',
+                $project->gdrive_link ? 'Google Drive' : '-',
+            ];
+            $rowHeight = $this->pdfRowHeight($row, $columnWidths);
+            if ($currentRows && $currentHeight + $rowHeight > $pageHeight - $tableTop - 48) {
+                $pageRows[] = $currentRows;
+                $currentRows = [];
+                $currentHeight = 0;
+            }
+            $currentRows[] = [$row, $rowHeight, $project->gdrive_link];
+            $currentHeight += $rowHeight;
+        }
+        if ($currentRows) {
+            $pageRows[] = $currentRows;
         }
 
-        $zip = new \ZipArchive;
-        $zip->open($tempFile, \ZipArchive::OVERWRITE);
-        $zip->addFromString('[Content_Types].xml', $this->xlsxContentTypesXml());
-        $zip->addFromString('_rels/.rels', $this->xlsxRootRelationshipsXml());
-        $zip->addFromString('docProps/app.xml', $this->xlsxAppPropertiesXml());
-        $zip->addFromString('docProps/core.xml', $this->xlsxCorePropertiesXml($exportedAt));
-        $zip->addFromString('xl/workbook.xml', $this->xlsxWorkbookXml());
-        $zip->addFromString('xl/_rels/workbook.xml.rels', $this->xlsxWorkbookRelationshipsXml());
-        $zip->addFromString('xl/styles.xml', $this->xlsxStylesXml());
-        $zip->addFromString('xl/worksheets/sheet1.xml', $this->xlsxWorksheetXml($projects, $exportedAt));
-        $zip->addFromString('xl/worksheets/_rels/sheet1.xml.rels', $this->xlsxWorksheetRelationshipsXml($projects));
-        $zip->close();
+        foreach ($pageRows as $pageIndex => $rows) {
+            $pages[] = $this->nativePdfPage($rows, $headers, $columnWidths, $summary, $exportedAt, $pageIndex + 1, count($pageRows), $pageWidth, $pageHeight, $margin, $tableTop);
+        }
 
-        return response()->streamDownload(function () use ($tempFile) {
-            readfile($tempFile);
-            unlink($tempFile);
-        }, 'Project_Monitoring_'.$exportedAt->format('Y-m-d').'.xlsx', [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ]);
+        return $this->nativePdfDocument($pages, $pageWidth, $pageHeight);
+    }
+
+    private function pdfRowHeight(array $row, array $columnWidths): float
+    {
+        $height = 16;
+        foreach ($row as $index => $value) {
+            $chars = max(1, (int) floor($columnWidths[$index] / 4.2));
+            $lines = count($this->pdfWrapText((string) $value, $chars));
+            $height = max($height, $lines * 8.5 + 6);
+        }
+
+        return $height;
+    }
+
+    private function pdfWrapText(string $text, int $chars): array
+    {
+        $text = $this->pdfAscii($text);
+
+        return explode("\n", wordwrap($text, max(1, $chars), "\n", true));
+    }
+
+    private function pdfAscii(string $text): string
+    {
+        $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text);
+
+        return $ascii !== false ? $ascii : preg_replace('/[^A-Za-z0-9 .,:;!?@#%&()_+\\-\\/]/', '', $text);
+    }
+
+    private function nativePdfPage(array $rows, array $headers, array $columnWidths, array $summary, $exportedAt, int $pageNumber, int $pageCount, float $pageWidth, float $pageHeight, float $margin, float $tableTop): array
+    {
+        $commands = [];
+        $annotations = [];
+        $commands[] = '0.035 0.137 0.310 rg';
+        $commands[] = '0 0 0 rg';
+        $commands[] = 'BT /F2 16 Tf '.$margin.' '.($pageHeight - 42).' Tm (PROJECT MONITORING) Tj ET';
+        $commands[] = 'BT /F1 8 Tf '.$margin.' '.($pageHeight - 58).' Tm (CONTROL CENTER) Tj ET';
+        $commands[] = 'BT /F2 12 Tf '.$margin.' '.($pageHeight - 78).' Tm (Daftar Project) Tj ET';
+        $dateText = 'Tanggal export: '.$exportedAt->format('d-m-Y H:i');
+        $commands[] = 'BT /F1 8 Tf '.($pageWidth - $margin - 120).' '.($pageHeight - 78).' Tm ('.$this->pdfEscape($dateText).') Tj ET';
+
+        $summaryLabels = ['TOTAL PROJECT', 'PROJECT SELESAI', 'ON PROGRESS', 'BELUM DIMULAI'];
+        $summaryValues = [$summary['total'], $summary['completed'], $summary['in_progress'], $summary['pending']];
+        $summaryWidth = ($pageWidth - $margin * 2) / 4;
+        foreach ($summaryLabels as $index => $label) {
+            $x = $margin + $summaryWidth * $index;
+            $commands[] = '0.94 0.96 0.98 rg '.$x.' '.($pageHeight - 116).' '.$summaryWidth.' 28 re f';
+            $commands[] = '0.035 0.137 0.310 rg';
+            $commands[] = 'BT /F1 7 Tf '.($x + 5).' '.($pageHeight - 103).' Tm ('.$this->pdfEscape($label).') Tj ET';
+            $commands[] = 'BT /F2 12 Tf '.($x + 5).' '.($pageHeight - 111).' Tm ('.$summaryValues[$index].') Tj ET';
+        }
+
+        $x = $margin;
+        $y = $tableTop;
+        foreach ($headers as $index => $header) {
+            $width = $columnWidths[$index];
+            $commands[] = '0.035 0.137 0.310 rg '.$x.' '.($pageHeight - $y - 18).' '.$width.' 18 re f';
+            $commands[] = 'BT /F2 6.5 Tf '.($x + 3).' '.($pageHeight - $y - 12).' Tm ('.$this->pdfEscape($header).') Tj ET';
+            $x += $width;
+        }
+        $y += 18;
+
+        foreach ($rows as $rowIndex => $rowData) {
+            [$row, $rowHeight, $driveLink] = $rowData;
+            $x = $margin;
+            $fill = $rowIndex % 2 === 0 ? '0.98 0.98 0.98 rg' : '1 1 1 rg';
+            foreach ($columnWidths as $width) {
+                $commands[] = $fill.' '.$x.' '.($pageHeight - $y - $rowHeight).' '.$width.' '.$rowHeight.' re f';
+                $x += $width;
+            }
+            $x = $margin;
+            foreach ($row as $index => $value) {
+                $width = $columnWidths[$index];
+                $lines = $this->pdfWrapText((string) $value, max(1, (int) floor($width / 4.2)));
+                foreach ($lines as $lineIndex => $line) {
+                    $textY = $pageHeight - $y - 10 - $lineIndex * 8.5;
+                    $commands[] = 'BT /F1 7 Tf '.($x + 3).' '.$textY.' Tm ('.$this->pdfEscape($line).') Tj ET';
+                }
+                if ($index === 8 && $driveLink) {
+                    $annotations[] = [$x + 3, $pageHeight - $y - $rowHeight + 2, $x + $width - 3, $pageHeight - $y - 2, $driveLink];
+                }
+                $x += $width;
+            }
+            $y += $rowHeight;
+        }
+
+        $commands[] = 'BT /F1 7 Tf '.($pageWidth - $margin - 70).' 18 Tm (Halaman '.$pageNumber.' dari '.$pageCount.') Tj ET';
+
+        return [
+            'content' => implode("\n", $commands),
+            'annotations' => $annotations,
+        ];
+    }
+
+    private function nativePdfDocument(array $pages, float $pageWidth, float $pageHeight): string
+    {
+        $objects = [];
+        $objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+        $pageIds = [];
+        $contentIds = [];
+        foreach ($pages as $index => $_page) {
+            $pageIds[] = 5 + $index * 2;
+            $contentIds[] = 6 + $index * 2;
+        }
+        $objects[2] = '<< /Type /Pages /Kids ['.implode(' ', array_map(fn ($id) => $id.' 0 R', $pageIds)).'] /Count '.count($pages).' >>';
+        $objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+        $objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+
+        $annotationId = 5 + count($pages) * 2;
+        $annotationIds = [];
+        foreach ($pages as $pageIndex => $page) {
+            $pageAnnotationIds = [];
+            foreach ($page['annotations'] as $_annotation) {
+                $pageAnnotationIds[] = $annotationId;
+                $annotationIds[$annotationId] = $_annotation;
+                $annotationId++;
+            }
+            $annots = $pageAnnotationIds ? ' /Annots ['.implode(' ', array_map(fn ($id) => $id.' 0 R', $pageAnnotationIds)).']' : '';
+            $objects[$pageIds[$pageIndex]] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '.$pageWidth.' '.$pageHeight.'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '.$contentIds[$pageIndex].' 0 R'.$annots.' >>';
+            $stream = $page['content'];
+            $objects[$contentIds[$pageIndex]] = '<< /Length '.strlen($stream).' >>'."\nstream\n".$stream."\nendstream";
+        }
+
+        foreach ($annotationIds as $id => $annotation) {
+            [$x1, $y1, $x2, $y2, $url] = $annotation;
+            $uri = rawurlencode($url);
+            $objects[$id] = '<< /Type /Annot /Subtype /Link /Rect ['.$x1.' '.$y1.' '.$x2.' '.$y2.'] /Border [0 0 0] /A << /S /URI /URI ('.$this->pdfEscape($uri).') >> >>';
+        }
+
+        ksort($objects);
+        $pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+        $offsets = [0];
+        foreach ($objects as $id => $object) {
+            $offsets[$id] = strlen($pdf);
+            $pdf .= $id." 0 obj\n".$object."\nendobj\n";
+        }
+        $xrefOffset = strlen($pdf);
+        $pdf .= "xref\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+        for ($id = 1; $id <= count($objects); $id++) {
+            $pdf .= sprintf("%010d 00000 n \n", $offsets[$id] ?? 0);
+        }
+        $pdf .= "trailer\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n".$xrefOffset."\n%%EOF";
+
+        return $pdf;
+    }
+
+    private function pdfEscape(string $text): string
+    {
+        return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $this->pdfAscii($text));
     }
 
     private function xlsxContentTypesXml(): string

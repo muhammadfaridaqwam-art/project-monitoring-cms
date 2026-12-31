@@ -271,7 +271,7 @@ class ProjectIndexFilterTest extends TestCase
         unlink($tempFile);
     }
 
-    public function test_native_xlsx_fallback_creates_a_valid_workbook_with_drive_hyperlink(): void
+    public function test_native_csv_fallback_contains_project_and_drive_link(): void
     {
         Project::create([
             'nama_project' => 'Fallback Project',
@@ -281,25 +281,43 @@ class ProjectIndexFilterTest extends TestCase
         ]);
 
         $controller = app(ProjectController::class);
-        $method = new ReflectionMethod($controller, 'nativeXlsxDownload');
+        $method = new ReflectionMethod($controller, 'nativeCsvDownload');
         $method->setAccessible(true);
         $response = $method->invoke($controller, Project::query()->get(), now());
 
         ob_start();
         $response->getCallback()();
         $bytes = ob_get_clean();
-        $tempFile = tempnam(sys_get_temp_dir(), 'xlsx');
-        file_put_contents($tempFile, $bytes);
+        $this->assertStringContainsString('GOOGLE DRIVE', $bytes);
+        $this->assertStringContainsString('Fallback Project', $bytes);
+        $this->assertStringContainsString('https://drive.google.com/drive/folders/fallback-project', $bytes);
+    }
 
-        $spreadsheet = (new Xlsx)->load($tempFile);
-        $sheet = $spreadsheet->getActiveSheet();
+    public function test_native_pdf_fallback_creates_a_valid_pdf(): void
+    {
+        Project::create([
+            'nama_project' => 'Fallback PDF Project',
+            'nama_tim_awal' => 'Tim Alpha',
+            'status' => 'Selesai',
+            'gdrive_link' => 'https://drive.google.com/drive/folders/fallback-pdf',
+        ]);
 
-        $this->assertSame('GOOGLE DRIVE', $sheet->getCell('I4')->getFormattedValue());
-        $this->assertSame('https://drive.google.com/drive/folders/fallback-project', $sheet->getCell('I5')->getFormattedValue());
-        $this->assertSame('https://drive.google.com/drive/folders/fallback-project', $sheet->getCell('I5')->getHyperlink()->getUrl());
+        $controller = app(ProjectController::class);
+        $method = new ReflectionMethod($controller, 'nativePdf');
+        $method->setAccessible(true);
+        $projects = Project::query()->get();
+        $summary = [
+            'total' => 1,
+            'completed' => 1,
+            'in_progress' => 0,
+            'pending' => 0,
+        ];
+        $pdf = $method->invoke($controller, $projects, $summary, now());
 
-        $spreadsheet->disconnectWorksheets();
-        unlink($tempFile);
+        $this->assertStringStartsWith('%PDF-1.4', $pdf);
+        $this->assertStringContainsString('%%EOF', $pdf);
+        $this->assertStringContainsString('/Subtype /Link', $pdf);
+        $this->assertStringContainsString('Fallback PDF Project', $pdf);
     }
 
     public function test_it_exports_filtered_projects_to_pdf(): void
