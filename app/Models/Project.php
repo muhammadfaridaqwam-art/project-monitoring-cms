@@ -15,11 +15,12 @@ class Project extends Model
         'status',
         'status_detail',
         'gdrive_link',
+        'github_link',
     ];
 
     public function formatWaUrl(?string $kontak): ?string
     {
-        if (!$kontak || $kontak === '-') {
+        if (! $kontak || $kontak === '-') {
             return null;
         }
 
@@ -28,14 +29,14 @@ class Project extends Model
         }
 
         if (str_starts_with($kontak, 'wa.me/')) {
-            return 'https://' . $kontak;
+            return 'https://'.$kontak;
         }
 
         $clean = preg_replace('/[^0-9]/', '', $kontak);
         if (str_starts_with($clean, '0')) {
-            $clean = '62' . substr($clean, 1);
+            $clean = '62'.substr($clean, 1);
         }
 
-        return 'https://wa.me/' . $clean;
+        return 'https://wa.me/'.$clean;
     }
 }

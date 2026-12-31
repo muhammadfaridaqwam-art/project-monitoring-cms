@@ -114,6 +114,7 @@ class ProjectIndexFilterTest extends TestCase
             'status' => 'Selesai',
             'status_detail' => 'Menunggu implementasi lanjutan',
             'gdrive_link' => 'https://drive.google.com/drive/folders/project-baru',
+            'github_link' => 'https://github.com/project-monitoring/project-baru',
         ])->assertRedirect(route('projects.index'));
 
         $project = Project::where('nama_project', 'Project Baru')->firstOrFail();
@@ -123,6 +124,7 @@ class ProjectIndexFilterTest extends TestCase
             'status' => 'Selesai',
             'status_detail' => 'Menunggu implementasi lanjutan',
             'gdrive_link' => 'https://drive.google.com/drive/folders/project-baru',
+            'github_link' => 'https://github.com/project-monitoring/project-baru',
         ]);
 
         $this->get(route('projects.edit', $project))
@@ -135,6 +137,7 @@ class ProjectIndexFilterTest extends TestCase
             'status' => 'Selesai',
             'status_detail' => 'Siap dikembangkan',
             'gdrive_link' => 'https://drive.google.com/drive/folders/project-baru',
+            'github_link' => 'https://github.com/project-monitoring/project-baru',
         ])->assertRedirect(route('projects.index', [
             'search' => 'Project',
             'status' => 'completed',
@@ -146,6 +149,7 @@ class ProjectIndexFilterTest extends TestCase
             'id' => $project->id,
             'status_detail' => 'Siap dikembangkan',
             'gdrive_link' => 'https://drive.google.com/drive/folders/project-baru',
+            'github_link' => 'https://github.com/project-monitoring/project-baru',
         ]);
         $this->get('/')
             ->assertOk()
@@ -158,6 +162,15 @@ class ProjectIndexFilterTest extends TestCase
                 'status' => 'Sudah selesai, potensi dikembangkan',
             ])
             ->assertSessionHasErrors('status');
+
+        $this->from(route('projects.index'))
+            ->post(route('projects.store'), [
+                'nama_project' => 'Project GitHub Invalid',
+                'nama_tim_awal' => 'Tim Beta',
+                'status' => 'Selesai',
+                'github_link' => 'https://example.com/project',
+            ])
+            ->assertSessionHasErrors('github_link');
     }
 
     public function test_it_renders_clickable_whatsapp_icons_for_each_available_contact(): void
@@ -253,6 +266,7 @@ class ProjectIndexFilterTest extends TestCase
             'nama_tim_awal' => 'Tim Beta',
             'status' => 'Selesai',
             'gdrive_link' => 'https://drive.google.com/drive/folders/project-selesai',
+            'github_link' => 'https://github.com/project-monitoring/project-selesai',
         ]);
 
         $response = $this->get(route('projects.export.excel', ['status' => 'completed']))
@@ -265,8 +279,11 @@ class ProjectIndexFilterTest extends TestCase
         $sheet = $spreadsheet->getActiveSheet();
 
         $this->assertSame('GOOGLE DRIVE', $sheet->getCell('I4')->getValue());
+        $this->assertSame('GITHUB', $sheet->getCell('J4')->getValue());
         $this->assertSame('https://drive.google.com/drive/folders/project-selesai', $sheet->getCell('I5')->getValue());
         $this->assertSame('https://drive.google.com/drive/folders/project-selesai', $sheet->getCell('I5')->getHyperlink()->getUrl());
+        $this->assertSame('https://github.com/project-monitoring/project-selesai', $sheet->getCell('J5')->getValue());
+        $this->assertSame('https://github.com/project-monitoring/project-selesai', $sheet->getCell('J5')->getHyperlink()->getUrl());
 
         $spreadsheet->disconnectWorksheets();
         unlink($tempFile);
@@ -279,6 +296,7 @@ class ProjectIndexFilterTest extends TestCase
             'nama_tim_awal' => 'Tim Alpha',
             'status' => 'Selesai',
             'gdrive_link' => 'https://drive.google.com/drive/folders/fallback-project',
+            'github_link' => 'https://github.com/project-monitoring/fallback-project',
         ]);
 
         $controller = app(ProjectController::class);
@@ -292,8 +310,10 @@ class ProjectIndexFilterTest extends TestCase
         $this->assertStringContainsString('<table', $bytes);
         $this->assertStringContainsString('background:#09234f', $bytes);
         $this->assertStringContainsString('GOOGLE DRIVE', $bytes);
+        $this->assertStringContainsString('GITHUB', $bytes);
         $this->assertStringContainsString('Fallback Project', $bytes);
         $this->assertStringContainsString('href="https://drive.google.com/drive/folders/fallback-project"', $bytes);
+        $this->assertStringContainsString('href="https://github.com/project-monitoring/fallback-project"', $bytes);
     }
 
     public function test_native_pdf_fallback_creates_a_valid_pdf(): void
@@ -303,6 +323,7 @@ class ProjectIndexFilterTest extends TestCase
             'nama_tim_awal' => 'Tim Alpha',
             'status' => 'Selesai',
             'gdrive_link' => 'https://drive.google.com/drive/folders/fallback-pdf',
+            'github_link' => 'https://github.com/project-monitoring/fallback-pdf',
         ]);
 
         $controller = app(ProjectController::class);
@@ -342,6 +363,7 @@ class ProjectIndexFilterTest extends TestCase
                     'status' => 'Selesai',
                     'status_detail' => 'Siap dikembangkan',
                     'gdrive_link' => 'https://drive.google.com/drive/folders/mpdf-project',
+                    'github_link' => 'https://github.com/project-monitoring/mpdf-project',
                 ]),
             ]),
             'summary' => [
@@ -368,6 +390,7 @@ class ProjectIndexFilterTest extends TestCase
                 'nama_tim_awal' => 'Tim Alpha',
                 'status' => 'Selesai',
                 'gdrive_link' => 'https://drive.google.com/drive/folders/project-'.$number,
+                'github_link' => 'https://github.com/project-monitoring/project-'.$number,
             ]));
         }
 
@@ -384,8 +407,8 @@ class ProjectIndexFilterTest extends TestCase
 
         $this->assertStringContainsString('/Kids [43 0 R 45 0 R 47 0 R', $pdf);
         $this->assertStringContainsString('/Annots [50 0 R ', $pdf);
-        $this->assertStringContainsString('/Annots [75 0 R ', $pdf);
         $this->assertStringContainsString('/Annots [100 0 R ', $pdf);
+        $this->assertStringContainsString('/Annots [150 0 R ', $pdf);
     }
 
     public function test_it_exports_filtered_projects_to_pdf(): void
@@ -395,6 +418,7 @@ class ProjectIndexFilterTest extends TestCase
             'nama_tim_awal' => 'Tim Alpha',
             'status' => 'On progres',
             'gdrive_link' => 'https://drive.google.com/drive/folders/project-berjalan',
+            'github_link' => 'https://github.com/project-monitoring/project-berjalan',
         ]);
 
         $this->get(route('projects.export.pdf', ['status' => 'in_progress']))
@@ -416,6 +440,8 @@ class ProjectIndexFilterTest extends TestCase
         ])->render();
 
         $this->assertStringContainsString('href="https://drive.google.com/drive/folders/project-berjalan"', $html);
+        $this->assertStringContainsString('href="https://github.com/project-monitoring/project-berjalan"', $html);
         $this->assertStringContainsString('Google Drive', $html);
+        $this->assertStringContainsString('GitHub', $html);
     }
 }

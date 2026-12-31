@@ -93,6 +93,10 @@
                             <label class="form-label">Google Drive link</label>
                             <input type="url" name="gdrive_link" class="form-control" value="{{ old('gdrive_link', $project->gdrive_link) }}" placeholder="https://drive.google.com/...">
                         </div>
+                        <div>
+                            <label class="form-label">GitHub link</label>
+                            <input type="url" name="github_link" class="form-control" value="{{ old('github_link', $project->github_link) }}" placeholder="https://github.com/...">
+                        </div>
                         <div class="span-2">
                             <label class="form-label">Detail status</label>
                             <textarea name="status_detail" class="form-control" rows="3" maxlength="2000">{{ old('status_detail', $project->status_detail) }}</textarea>

@@ -173,6 +173,7 @@
                             <th scope="col">Status</th>
                             <th scope="col" class="column-secondary">Detail status</th>
                             <th scope="col" class="column-secondary">Drive</th>
+                            <th scope="col" class="column-secondary">GitHub</th>
                             <th scope="col">Aksi</th>
                         </tr>
                     </thead>
@@ -223,6 +224,12 @@
                                         <span>Lihat</span>
                                     </a>
                                 </td>
+                                <td class="column-secondary" data-label="GitHub">
+                                    <a href="{{ $project->github_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive" @if(!$project->github_link) aria-disabled="true" @endif>
+                                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                                        <span>Lihat</span>
+                                    </a>
+                                </td>
                                 <td class="actions-cell" data-label="Aksi">
                                     <div class="row-actions">
                                         <a href="{{ route('projects.edit', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" class="btn-edit-cms" title="Edit project" aria-label="Edit {{ $project->nama_project }}">
@@ -232,6 +239,10 @@
                                         <a href="{{ $project->gdrive_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive mobile-action-view" title="Buka Google Drive" @if(!$project->gdrive_link) aria-disabled="true" @endif>
                                             <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                                             <span>Lihat</span>
+                                        </a>
+                                        <a href="{{ $project->github_link ?? '#' }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive mobile-action-view" title="Buka GitHub" @if(!$project->github_link) aria-disabled="true" @endif>
+                                            <i class="fa-brands fa-github" aria-hidden="true"></i>
+                                            <span>GitHub</span>
                                         </a>
                                         <form action="{{ route('projects.destroy', ['project' => $project->id] + request()->only(['search', 'status', 'per_page', 'page'])) }}" method="POST" class="delete-project-form">
                                             @csrf
@@ -382,6 +393,10 @@
                     <div class="col-md-6">
                         <label class="form-label">Link Google Drive</label>
                         <input type="url" name="gdrive_link" class="form-control" value="{{ old('gdrive_link') }}" placeholder="https://drive.google.com/...">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Link GitHub</label>
+                        <input type="url" name="github_link" class="form-control" value="{{ old('github_link') }}" placeholder="https://github.com/...">
                     </div>
                     <div class="col-12">
                         <label class="form-label">Detail status</label>

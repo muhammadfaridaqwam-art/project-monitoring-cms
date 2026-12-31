@@ -22,16 +22,18 @@
         table.data td { border: 1px solid #e5e5e5; padding: 4px 3px; line-height: 1.25; overflow-wrap: anywhere; vertical-align: top; }
         table.data tr:nth-child(even) td { background: #fafbfa; }
         .no { width: 4%; text-align: center; }
-        .name { width: 16%; }
-        .team-a { width: 10%; }
-        .contact-a { width: 10%; }
-        .team-b { width: 10%; }
-        .contact-b { width: 10%; }
-        .status { width: 9%; }
-        .detail { width: 17%; }
-        .drive { width: 14%; }
+        .name { width: 15%; }
+        .team-a { width: 9%; }
+        .contact-a { width: 9%; }
+        .team-b { width: 9%; }
+        .contact-b { width: 9%; }
+        .status { width: 8%; }
+        .detail { width: 15%; }
+        .drive { width: 12%; }
+        .github { width: 10%; }
         .drive a { color: #09234f; text-decoration: underline; overflow-wrap: anywhere; }
         .drive a:hover { color: #09234f; }
+        .github a { color: #09234f; text-decoration: underline; overflow-wrap: anywhere; }
         .status, .detail { overflow-wrap: anywhere; }
         .data tr { page-break-inside: avoid; }
         .page-number { position: fixed; right: 0; bottom: -16px; color: #595959; }
@@ -68,6 +70,7 @@
                 <th class="status">STATUS</th>
                 <th class="detail">DETAIL STATUS</th>
                 <th class="drive">GOOGLE DRIVE</th>
+                <th class="github">GITHUB</th>
             </tr>
         </thead>
         <tbody>
@@ -84,6 +87,13 @@
                     <td class="drive">
                         @if($project->gdrive_link)
                             <a href="{{ $project->gdrive_link }}" target="_blank" rel="noopener noreferrer">Google Drive</a>
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td class="github">
+                        @if($project->github_link)
+                            <a href="{{ $project->github_link }}" target="_blank" rel="noopener noreferrer">GitHub</a>
                         @else
                             -
                         @endif
