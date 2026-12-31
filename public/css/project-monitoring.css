@@ -530,14 +530,17 @@ summary:focus-visible {
 .btn-gdrive:hover, .btn-edit-cms:hover { border-color: var(--registry-blue); color: var(--registry-blue); }
 .project-link-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 5px;
+    gap: 3px;
+    width: 100%;
 }
 .project-link-actions .btn-gdrive {
+    flex: 1 1 0;
+    min-width: 0;
     min-height: 32px;
-    padding: 0 7px;
-    font-size: 9px;
+    padding: 0 4px;
+    font-size: 8px;
 }
 .btn-delete-cms { border-color: #aeb1b5; color: var(--carbon); }
 .btn-delete-cms:hover { border-color: var(--carbon); background: var(--carbon); color: var(--paper-white); }

@@ -217,7 +217,10 @@ class ProjectIndexFilterTest extends TestCase
             ->assertSee('https://drive.google.com/drive/folders/project-link', false)
             ->assertSee('https://github.com/project-monitoring/project-link', false)
             ->assertSee('Buka Google Drive')
-            ->assertSee('Buka GitHub');
+            ->assertSee('Buka GitHub')
+            ->assertSee('project-link-actions', false);
+
+        $this->assertStringContainsString('flex-wrap: nowrap', file_get_contents(public_path('css/project-monitoring.css')));
     }
 
     public function test_it_shows_real_project_summary_not_limited_by_active_filters(): void
