@@ -223,6 +223,23 @@ class ProjectIndexFilterTest extends TestCase
         $this->assertStringContainsString('flex-wrap: nowrap', file_get_contents(public_path('css/project-monitoring.css')));
     }
 
+    public function test_drive_and_github_buttons_remain_visible_when_links_are_missing(): void
+    {
+        Project::create([
+            'nama_project' => 'Project Tanpa Link',
+            'nama_tim_awal' => 'Tim Alpha',
+            'status' => 'Selesai',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Drive/GitHub')
+            ->assertSee('Google Drive belum ditambahkan')
+            ->assertSee('GitHub belum ditambahkan')
+            ->assertSee('link-button-disabled', false)
+            ->assertSee('aria-disabled="true"', false);
+    }
+
     public function test_it_shows_real_project_summary_not_limited_by_active_filters(): void
     {
         Project::create([

@@ -224,15 +224,22 @@
                                                 <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                                                 <span>Drive</span>
                                             </a>
+                                        @else
+                                            <span class="btn-gdrive link-button-disabled" aria-disabled="true" title="Google Drive belum ditambahkan">
+                                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                                <span>Drive</span>
+                                            </span>
                                         @endif
                                         @if($project->github_link)
                                             <a href="{{ $project->github_link }}" target="_blank" rel="noopener noreferrer" class="btn-gdrive" title="Buka GitHub" aria-label="Buka GitHub">
                                                 <i class="fa-brands fa-github" aria-hidden="true"></i>
                                                 <span>GitHub</span>
                                             </a>
-                                        @endif
-                                        @if(!$project->gdrive_link && !$project->github_link)
-                                            <span class="muted-dash">-</span>
+                                        @else
+                                            <span class="btn-gdrive link-button-disabled" aria-disabled="true" title="GitHub belum ditambahkan">
+                                                <i class="fa-brands fa-github" aria-hidden="true"></i>
+                                                <span>GitHub</span>
+                                            </span>
                                         @endif
                                     </div>
                                 </td>

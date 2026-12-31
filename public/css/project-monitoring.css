@@ -542,6 +542,13 @@ summary:focus-visible {
     padding: 0 4px;
     font-size: 8px;
 }
+.project-link-actions .link-button-disabled {
+    cursor: not-allowed;
+    border-color: #d9dee8;
+    background: #f5f7fa;
+    color: #8a9099;
+    opacity: 0.72;
+}
 .btn-delete-cms { border-color: #aeb1b5; color: var(--carbon); }
 .btn-delete-cms:hover { border-color: var(--carbon); background: var(--carbon); color: var(--paper-white); }
 
