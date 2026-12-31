@@ -172,7 +172,7 @@
                             <th scope="col" class="column-secondary">Kontak lanjutan</th>
                             <th scope="col">Status</th>
                             <th scope="col" class="column-secondary">Detail status</th>
-                            <th scope="col" class="column-secondary">Drive</th>
+                            <th scope="col" class="column-secondary">Drive/GitHub</th>
                             <th scope="col">Aksi</th>
                         </tr>
                     </thead>
