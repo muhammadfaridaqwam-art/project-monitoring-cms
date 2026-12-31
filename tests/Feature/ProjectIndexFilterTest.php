@@ -271,7 +271,7 @@ class ProjectIndexFilterTest extends TestCase
         unlink($tempFile);
     }
 
-    public function test_native_csv_fallback_contains_project_and_drive_link(): void
+    public function test_native_excel_fallback_contains_styled_project_and_drive_link(): void
     {
         Project::create([
             'nama_project' => 'Fallback Project',
@@ -281,16 +281,18 @@ class ProjectIndexFilterTest extends TestCase
         ]);
 
         $controller = app(ProjectController::class);
-        $method = new ReflectionMethod($controller, 'nativeCsvDownload');
+        $method = new ReflectionMethod($controller, 'nativeExcelDownload');
         $method->setAccessible(true);
         $response = $method->invoke($controller, Project::query()->get(), now());
 
         ob_start();
         $response->getCallback()();
         $bytes = ob_get_clean();
+        $this->assertStringContainsString('<table', $bytes);
+        $this->assertStringContainsString('background:#09234f', $bytes);
         $this->assertStringContainsString('GOOGLE DRIVE', $bytes);
         $this->assertStringContainsString('Fallback Project', $bytes);
-        $this->assertStringContainsString('https://drive.google.com/drive/folders/fallback-project', $bytes);
+        $this->assertStringContainsString('href="https://drive.google.com/drive/folders/fallback-project"', $bytes);
     }
 
     public function test_native_pdf_fallback_creates_a_valid_pdf(): void

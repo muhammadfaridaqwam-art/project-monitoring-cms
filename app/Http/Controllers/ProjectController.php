@@ -184,7 +184,7 @@ class ProjectController extends Controller
         $exportedAt = now();
 
         if (! class_exists(Spreadsheet::class)) {
-            return $this->nativeCsvDownload($projects, $exportedAt);
+            return $this->nativeExcelDownload($projects, $exportedAt);
         }
 
         $spreadsheet = new Spreadsheet;
@@ -303,29 +303,49 @@ class ProjectController extends Controller
         ]);
     }
 
-    private function nativeCsvDownload(Collection $projects, $exportedAt)
+    private function nativeExcelDownload(Collection $projects, $exportedAt)
     {
-        return response()->streamDownload(function () use ($projects) {
-            $output = fopen('php://output', 'w');
-            fwrite($output, "\xEF\xBB\xBF");
-            fputcsv($output, ['NO', 'NAMA PROJECT', 'TIM AWAL', 'KONTAK AWAL', 'TIM LANJUTAN', 'KONTAK LANJUTAN', 'STATUS', 'DETAIL STATUS', 'GOOGLE DRIVE']);
+        return response()->streamDownload(function () use ($projects, $exportedAt) {
+            echo '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
+            echo '<head><meta charset="UTF-8"><meta name="ProgId" content="Excel.Sheet"><style>';
+            echo 'body{font-family:Calibri,Arial,sans-serif;color:#121012;font-size:10pt;}';
+            echo 'table{border-collapse:collapse;width:100%;}';
+            echo '.title{font-size:18pt;font-weight:bold;color:#ffffff;background:#09234f;text-align:center;height:34px;}';
+            echo '.date{font-size:10pt;color:#595959;text-align:center;height:24px;}';
+            echo 'th{background:#09234f;color:#ffffff;font-weight:bold;text-align:center;vertical-align:middle;border:1px solid #09234f;height:28px;}';
+            echo 'td{border:1px solid #d9dee8;vertical-align:top;padding:5px;white-space:normal;}';
+            echo 'tr.even td{background:#f5f7fa;}';
+            echo '.no{text-align:center;width:38px;}';
+            echo '.name{width:170px;}.team{width:130px;}.contact{width:110px;}.status{width:95px;text-align:center;}.detail{width:230px;}.drive{width:120px;text-align:center;}';
+            echo 'a{color:#09234f;text-decoration:underline;font-weight:bold;}';
+            echo '</style></head><body>';
+            echo '<table><tr><td colspan="9" class="title">PROJECT MONITORING</td></tr>';
+            echo '<tr><td colspan="9" class="date">Tanggal export: '.$exportedAt->format('d-m-Y H:i').'</td></tr>';
+            echo '<tr><td colspan="9">&nbsp;</td></tr>';
+            echo '<tr><th>NO</th><th>NAMA PROJECT</th><th>TIM AWAL</th><th>KONTAK AWAL</th><th>TIM LANJUTAN</th><th>KONTAK LANJUTAN</th><th>STATUS</th><th>DETAIL STATUS</th><th>GOOGLE DRIVE</th></tr>';
             foreach ($projects->values() as $index => $project) {
-                fputcsv($output, [
-                    $index + 1,
-                    $project->nama_project,
-                    $project->nama_tim_awal,
-                    $project->kontak_tim_awal ?: '-',
-                    $project->nama_tim_lanjutan ?: '-',
-                    $project->kontak_tim_lanjutan ?: '-',
-                    $project->status,
-                    $project->status_detail ?: '-',
-                    $project->gdrive_link ?: '-',
-                ]);
+                $rowClass = $index % 2 === 1 ? ' class="even"' : '';
+                echo '<tr'.$rowClass.'>';
+                echo '<td class="no">'.$this->xlsEscape($index + 1).'</td>';
+                echo '<td class="name">'.$this->xlsEscape($project->nama_project).'</td>';
+                echo '<td class="team">'.$this->xlsEscape($project->nama_tim_awal).'</td>';
+                echo '<td class="contact">'.$this->xlsEscape($project->kontak_tim_awal ?: '-').'</td>';
+                echo '<td class="team">'.$this->xlsEscape($project->nama_tim_lanjutan ?: '-').'</td>';
+                echo '<td class="contact">'.$this->xlsEscape($project->kontak_tim_lanjutan ?: '-').'</td>';
+                echo '<td class="status">'.$this->xlsEscape($project->status).'</td>';
+                echo '<td class="detail">'.$this->xlsEscape($project->status_detail ?: '-').'</td>';
+                echo '<td class="drive">'.($project->gdrive_link ? '<a href="'.$this->xlsEscape($project->gdrive_link).'">Google Drive</a>' : '-').'</td>';
+                echo '</tr>';
             }
-            fclose($output);
-        }, 'Project_Monitoring_'.$exportedAt->format('Y-m-d').'.csv', [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+            echo '</table></body></html>';
+        }, 'Project_Monitoring_'.$exportedAt->format('Y-m-d').'.xls', [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
         ]);
+    }
+
+    private function xlsEscape($value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
     private function nativePdf(Collection $projects, array $summary, $exportedAt): string
@@ -427,6 +447,7 @@ class ProjectController extends Controller
         foreach ($headers as $index => $header) {
             $width = $columnWidths[$index];
             $commands[] = '0.035 0.137 0.310 rg '.$x.' '.($pageHeight - $y - 18).' '.$width.' 18 re f';
+            $commands[] = '0.75 0.78 0.82 RG 0.35 w '.$x.' '.($pageHeight - $y - 18).' '.$width.' 18 re S';
             $commands[] = 'BT /F2 6.5 Tf '.($x + 3).' '.($pageHeight - $y - 12).' Tm ('.$this->pdfEscape($header).') Tj ET';
             $x += $width;
         }
@@ -438,6 +459,7 @@ class ProjectController extends Controller
             $fill = $rowIndex % 2 === 0 ? '0.98 0.98 0.98 rg' : '1 1 1 rg';
             foreach ($columnWidths as $width) {
                 $commands[] = $fill.' '.$x.' '.($pageHeight - $y - $rowHeight).' '.$width.' '.$rowHeight.' re f';
+                $commands[] = '0.78 0.81 0.85 RG 0.25 w '.$x.' '.($pageHeight - $y - $rowHeight).' '.$width.' '.$rowHeight.' re S';
                 $x += $width;
             }
             $x = $margin;
@@ -446,7 +468,13 @@ class ProjectController extends Controller
                 $lines = $this->pdfWrapText((string) $value, max(1, (int) floor($width / 4.2)));
                 foreach ($lines as $lineIndex => $line) {
                     $textY = $pageHeight - $y - 10 - $lineIndex * 8.5;
-                    $commands[] = 'BT /F1 7 Tf '.($x + 3).' '.$textY.' Tm ('.$this->pdfEscape($line).') Tj ET';
+                    $textColor = '0 0 0 rg';
+                    if ($index === 6 && strtolower(trim($line)) === 'selesai') {
+                        $textColor = '0.05 0.45 0.24 rg';
+                    } elseif ($index === 6 && str_starts_with(strtolower(trim($line)), 'on progres')) {
+                        $textColor = '0.08 0.35 0.65 rg';
+                    }
+                    $commands[] = $textColor.' BT /F1 7 Tf '.($x + 3).' '.$textY.' Tm ('.$this->pdfEscape($line).') Tj ET';
                 }
                 if ($index === 8 && $driveLink) {
                     $annotations[] = [$x + 3, $pageHeight - $y - $rowHeight + 2, $x + $width - 3, $pageHeight - $y - 2, $driveLink];
